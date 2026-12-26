@@ -28,7 +28,8 @@
    "discount": "weakened",
    "cargo": "weakened",
    "tuneup": "weakened"
-  }
+  },
+  "still_wrong": {}
  },
  {
   "name": "yaml",
@@ -69,7 +70,8 @@
    "giftcard": "missing",
    "childseat": "missing",
    "apprentice": "weakened"
-  }
+  },
+  "still_wrong": {}
  },
  {
   "name": "press release",
@@ -102,6 +104,9 @@
    ]
   },
   "first_run": {
+   "halden": "weakened"
+  },
+  "still_wrong": {
    "halden": "weakened"
   }
  },
@@ -139,7 +144,8 @@
    "returns": "changed",
    "squeak": "changed",
    "childseat": "changed"
-  }
+  },
+  "still_wrong": {}
  },
  {
   "name": "dialogue, some of it wrong",
@@ -174,6 +180,10 @@
   "first_run": {
    "remote": "kept",
    "returns": "weakened"
+  },
+  "still_wrong": {
+   "remote": "kept",
+   "returns": "weakened"
   }
  },
  {
@@ -201,6 +211,7 @@
    "childseat": "kept",
    "apprentice": "kept"
   },
-  "first_run": {}
+  "first_run": {},
+  "still_wrong": {}
  }
 ]

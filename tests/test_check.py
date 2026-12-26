@@ -289,6 +289,11 @@ def test_a_long_or_odd_text_does_not_hang():
         "empty lines": "\n" * 20_000,
         "no full stop": joined * 900,
         "headings": "\n".join(f"# h{i}" for i in range(5_000)),
+        "short sentences": "false. " * 5_000,
+        "keys": "a_b: 1\n" * 3_000,
+        "brackets": "[\n" * 5_000,
+        "deep JSON": '{"a":' * 3_000 + "1" + "}" * 3_000,
+        "options": "A) x\nB) y\n" * 2_000,
         "mentions": "\n".join(["- Discounts: up to 15% on orders over $500"] * 1_000),
     }
     for name, text in texts.items():
@@ -364,16 +369,62 @@ def test_letters_that_only_look_like_a_number_word_do_no_harm(text):
     assert check(FACTS["classes"], text).status == Status.MISSING
 
 
-FRESH = json.loads((Path(__file__).parent / "fresh.json").read_text(encoding="utf-8"))
+# Whole outputs that were written and labelled before the checker saw them. `first_run` holds its wrong verdicts at that
+# time, and these are the honest numbers. `still_wrong` are the ones that are left today.
+FRESH = [
+    each
+    for file in sorted(Path(__file__).parent.glob("fresh*.json"))
+    for each in json.loads(file.read_text(encoding="utf-8"))
+]
 
 
 @pytest.mark.parametrize("each", FRESH, ids=[each["name"] for each in FRESH])
-def test_the_checker_is_no_worse_than_in_its_first_run_on_new_styles(each):
-    """`first_run` holds the wrong verdicts of the first run, and nothing was fixed after it: this is the honest number.
-
-    A verdict that is right by now is welcome, but a new mistake is not. The README must go on quoting the first run.
-    """
+def test_the_checker_gets_no_worse_on_outputs_that_were_new_to_it(each):
     for fact in PACK:
         found = check(fact, each["text"], PACK).status.value
         right = [each["expected"][fact.id], *each.get("also_ok", {}).get(fact.id, [])]
-        assert found in [*right, each["first_run"].get(fact.id)], fact.id
+        assert found in [*right, each["still_wrong"].get(fact.id)], fact.id
+
+
+FORMATS = json.loads((Path(__file__).parent / "formats.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("each", FORMATS, ids=[each["name"] for each in FORMATS])
+def test_data_and_quizzes_that_say_a_fact_keep_it(each):
+    found = {fact: check(FACTS[fact], each["text"], PACK) for fact in each["kept"]}
+    assert {fact: finding.lost for fact, finding in found.items() if finding.status != Status.KEPT} == {}
+
+
+@pytest.mark.parametrize(
+    ("fact", "caveat"),
+    [
+        ("discount", ', "minOrderUsd": 500'),
+        ("delivery", ', "maxDistanceKm": 20'),
+        ("returns", ', "exceptions": ["helmets"]'),
+        ("giftcard", ', "onlyIfBalanceBelowUsd": 10'),
+        ("tuneup", ', "partsIncluded": false'),
+        ("warranty", ', "exclusions": ["battery"]'),
+        ("remote", ', "requiresManagerApproval": true'),
+        ("cargo", ', "includesRider": true'),
+        ("hours", ', "closedDays": ["Tuesday"]'),
+        ("tyre", ', "basis": "early tests"'),
+    ],
+)
+def test_one_lost_key_is_seen_and_blames_no_other_fact(fact, caveat):
+    whole = next(each["text"] for each in FORMATS if each["name"] == "json")
+    assert caveat in whole
+    text = whole.replace(caveat, "")
+    changed = {each.id: check(each, text).status for each in PACK if check(each, text).status != Status.KEPT}
+    assert changed == {fact: Status.WEAKENED}
+
+
+def test_what_a_text_calls_false_is_no_claim_but_to_call_the_fact_false_is_one():
+    delivery = FACTS["delivery"]
+    assert check(delivery, f"{delivery.text} True.").status == Status.KEPT
+    assert check(delivery, f"{delivery.text} False.").status == Status.CHANGED
+    assert "False." in check(delivery, f"{delivery.text} False.").quote
+
+
+def test_a_few_names_with_a_colon_are_not_taken_for_data():
+    text = "Subject: Hello\nFrom: Ann\nTo: Ben\nThe folding bike is not waterproof."
+    assert check(FACTS["folding"], text).status == Status.KEPT

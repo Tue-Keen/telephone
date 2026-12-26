@@ -13,8 +13,9 @@ from telephone.types import Fact, Part
 NOT = r"\b(?:not|no|nobody|never|non|nor|neither|none|nothing|cannot)\b"
 SHY = (
     r"(?:\b(?:not|no|nobody|never|non|nor|neither|none|nothing|without|lack\w*|hardly|far from|unless|if"
-    r"|whether|false|myth|rather than|instead of|except\w*|exclu\w*|exempt\w*|apart from|other than|refus\w*"
-    r"|reject\w*|declin\w*|ignored|late|forbid\w*|forbidden|prohibit\w*|avoid\w*|stop\w*|incompatib\w*)\b)"
+    r"|whether|false"
+    r"|myths?|misconceptions?|fiction|rather than|instead of|except\w*|exclu\w*|exempt\w*|apart from|other than"
+    r"|refus\w*|reject\w*|declin\w*|ignored|late|forbid\w*|forbidden|prohibit\w*|avoid\w*|stop\w*|incompatib\w*)\b)"
 )
 """Words that can turn a sentence round. Next to one of them, a wrong reading is not certain enough to accuse."""
 
@@ -22,7 +23,7 @@ BREAK = r"(?:[.;!?]|,(?! n?or\b)|\bbut\b|\band\b)"
 UPPER = (
     r"at most|\bmax\b|maximum|\bcap(?:s|ped)?\b|limit|ceiling|or (?:less|fewer|under)\b|\bunder\b|as high as|can reach"
     r"|\bmax(?:es|ed|ing)? out\b|restricted|\bonly (?:\w+ )?\d|\bno more\b|\bnot an? \w+ more\b"
-    r"|\bthe (?:very )?(?:most|highest|top)\b|\btops? out\b|\bwithin (?:180 kg|15%)|(?<!\d)0 ?(?:-|to) ?\d"
+    r"|\bthe (?:very )?(?:most|highest|top)\b|\btops? out\b|\d%? tops\b|\bwithin (?:180 kg|15%)|(?<!\d)0 ?(?:-|to) ?\d"
 )
 MONTH = r"(?:January|February|March|April|June|July|August|September|October|November|December|(?-i:May))"
 WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
@@ -36,6 +37,7 @@ HEDGE = (
     UNSETTLED,
     r"\b(?:neither|nor)\b[^.;]{0,100}\b(?:confirm|prove|decid|certain|settl|final)",
     r"\bnot (?:is|are|has|have) [^.;,]{0,80}\b(?:confirmed|decided|certain|proven|final)\b",  # "Is it decided? No."
+    r"(?:^|\. )not [^.;]{0,120}\b(?:confirmed|decided|certain|proven|final)\b",  # "It is decided. False."
     r"unconfirmed|unproven|undecided|unfinali[sz]ed|unsettled|uncertain|unclear|unverified|not yet|\btbc\b|\btbd\b",
     r"\b(?:may|might|could|perhaps|maybe|possib\w+|potential\w*|probabl\w+|likely|presum\w+|apparent\w*|alleged\w*)\b",
     r"\b(?:seem|appear|suggest|indicat|hint|suspect|assum|believ|expect)\w*|\bthought to|looks? like|\bjury\b|\btheory",
@@ -99,7 +101,7 @@ DISCOUNT = Fact(
     wrong=(
         flat(
             r"(?:at least|over) 15%|15% (?:or more|minimum)|minimum (?:discount )?(?:is |of |: )?15%"
-            r"|start\w* (?:at|from) 15%"
+            r"|start\w* (?:at|from) 15%|\bmin(?:imum)?\b[^.\d]{0,20}\b15%"
         ),
         flat(r"(?:under|at most) \$500|\$500 or (?:less|under)"),
         r"^(?!.*\$500).*\b(?:every|all) orders?\b",
@@ -132,6 +134,7 @@ CARGO = Fact(
         ),
     ),
     wrong=(
+        r"\bnot (?:the )?rider includ|\bnot includes? (?:the )?rider",
         flat(r"(?:at least|over) 180 kg|180 kg or more"),
         r"(?:\bplus|exclud\w+|excl|without|not (?:includ|count)\w*|in addition to|on top of|not incl)"
         r"(?: the| a| weight of| your)* (?:rider|cyclist)",
@@ -198,7 +201,7 @@ TUNEUP = Fact(
             (
                 near(
                     rf"{NOT}|\bwithout\b|\bexc\w+|\bextra\b|\bseparate\w*|\btop\b|\bplus\b|\bbefore\b|\bminus\b"
-                    r"|\badditional\w*|\bbilled\b|\bcharged\b|\bpay\b",
+                    r"|\bon the customer|\badditional\w*|\bbilled\b|\bcharged\b|\bpay\b",
                     r"\bparts?\b|components|spares|materials",
                 ),
                 r"labou?r only|only (?:the )?labou?r",
@@ -272,6 +275,8 @@ REMOTE = Fact(
         r"(?![^.;]{0,120}(?:unless|without|except|\bif\b|until|only|other))",
         rf"(?:^|{BREAK})(?:(?!{NOT}|{BREAK}).)*\bwithout(?: \w+){{0,3}} (?:manager|approval|permission|asking|consent)",
         r"\bno (?:\w+ )?(?:approval|permission)(?: is)? (?:needed|required|necessary)|regardless of",
+        r"\bnot (?:requires?|needs?) (?:\w+ )?(?:approval|permission)",
+        r"\bnot (?:\w+ )?(?:approval|permission)(?: is)? (?:needed|required|necessary)",
         r"\b(?:approval|permission)(?: is)? not (?:needed|required|necessary)",
     ),
 )
@@ -421,7 +426,8 @@ EMAILS = Fact(
     ),
     wrong=(
         clause(
-            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded|(?:may|can|will|does) share"
+            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded"
+            r"|(?:may|can|will|does) share|it is shar(?:e|ed|ing)"
             r"|\bdo(?:es)? (?:we|you|they|larkfield) (?:share|pass|give|sell))\b"
             r"(?![^.;]{0,40}: (?:no|not|never)\b)"
         ),
