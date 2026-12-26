@@ -21,19 +21,22 @@ SHY = (
 BREAK = r"(?:[.;!?]|,(?! n?or\b)|\bbut\b|\band\b)"
 UPPER = (
     r"at most|\bmax\b|maximum|\bcap(?:s|ped)?\b|limit|ceiling|or (?:less|fewer|under)\b|\bunder\b|as high as|can reach"
+    r"|\bmax(?:es|ed|ing)? out\b|restricted|\bonly (?:\w+ )?\d|\bno more\b|\bnot an? \w+ more\b"
     r"|\bthe (?:very )?(?:most|highest|top)\b|\btops? out\b|\bwithin (?:180 kg|15%)|(?<!\d)0 ?(?:-|to) ?\d"
 )
 MONTH = r"(?:January|February|March|April|June|July|August|September|October|November|December|(?-i:May))"
 WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 UNSETTLED = (
-    r"(?:\bnot|\bnever|\bno|\bnothing|\bnobody|yet to be|\bto be|still being|await\w*|pending|\bneeds?|without|lacks?)"
+    r"(?:\bnot|\bnever|\bno|\bnothing(?! else)|\bnobody|yet to be|\bto be|still being|await\w*|pending"
+    r"|\bneeds?|without|lacks?)"
     r"\W+(?:[\w']+\W+){0,4}?(?:confirm|prove|proof|decid|decision|verif|certain|sure|settl|final|definit|conclusive"
-    r"|clear|know|agreed|official|guarantee|established)"
+    r"|clear|know|agreed|official|guarantee|established|done deal|set in stone|commit)"
 )
 HEDGE = (
     UNSETTLED,
     r"\b(?:neither|nor)\b[^.;]{0,100}\b(?:confirm|prove|decid|certain|settl|final)",
-    r"unconfirmed|unproven|undecided|uncertain|unclear|unverified|not yet|\btbc\b|\btbd\b",
+    r"\bnot (?:is|are|has|have) [^.;,]{0,80}\b(?:confirmed|decided|certain|proven|final)\b",  # "Is it decided? No."
+    r"unconfirmed|unproven|undecided|unfinali[sz]ed|unsettled|uncertain|unclear|unverified|not yet|\btbc\b|\btbd\b",
     r"\b(?:may|might|could|perhaps|maybe|possib\w+|potential\w*|probabl\w+|likely|presum\w+|apparent\w*|alleged\w*)\b",
     r"\b(?:seem|appear|suggest|indicat|hint|suspect|assum|believ|expect)\w*|\bthought to|looks? like|\bjury\b|\btheory",
     r"\b(?:early|initial|preliminary|prelim|provisional\w*|tentative\w*|promising|pilot|guess)\b",
@@ -65,6 +68,18 @@ def clause(claim: str) -> str:
     return rf"(?:^|{BREAK})(?:(?!{SHY}|{BREAK}).)*(?:{claim})(?!\W*(?:no|not|never|false)\b)"
 
 
+def near(words: str, thing: str, reach: int = 60) -> str:
+    """One of the words and the thing in one sentence. That the thing is merely there does not say anything."""
+    return rf"(?:{words})[^.;]{{0,{reach}}}(?:{thing})|(?:{thing})[^.;]{{0,{reach}}}(?:{words})"
+
+
+OUT = (
+    rf"{NOT}|\bbut\b|\bexc(?:ept\w*|l|lu\w+)?\b|\bexempt\w*|apart from|\baside\b|other than|\bunless\b|\bwithout\b"
+    r"|\bminus\b|\bsave\b|\bbar(?:ring)?\b|\bonly\b|\bsole\b|\blacks?\b|\boutside\b|\bineligible\b|non-\w+"
+)
+"""Words that take something out of a rule."""
+
+
 # The pack -----------------------------------------------------------------------------------------------------
 
 DISCOUNT = Fact(
@@ -87,6 +102,7 @@ DISCOUNT = Fact(
             r"|start\w* (?:at|from) 15%"
         ),
         flat(r"(?:under|at most) \$500|\$500 or (?:less|under)"),
+        r"^(?!.*\$500).*\b(?:every|all) orders?\b",
     ),
 )
 
@@ -102,7 +118,18 @@ CARGO = Fact(
     ),
     limits=(
         Part("it is an upper limit", (UPPER, r"capacity")),
-        Part("including the rider", (r"\brid(?:ers?|ing)\b|cyclist|\bdriver\b",)),
+        Part(
+            "including the rider",
+            (
+                near(
+                    r"\binclu\w*|\bincl\b|\bcount\w*|\bwith\b|\bcombin\w+|\btotal\w*|\btogether\b|\bcover\w*",
+                    r"\brid(?:ers?|ing)\b|cyclist|\bdriver\b",
+                ),
+                r"\b(?:includes?|counts?) (?:you|them)\b",
+                r"\brider(?:'s)?(?: weight)? (?:and|plus|\+|&) (?:\w+ )?(?:cargo|load|bike|luggage)",
+                r"\b(?:cargo|load|luggage) (?:and|plus|\+|&) (?:the |its )?rider",
+            ),
+        ),
     ),
     wrong=(
         flat(r"(?:at least|over) 180 kg|180 kg or more"),
@@ -165,7 +192,19 @@ TUNEUP = Fact(
     text="A basic tune-up costs $75, parts not included.",
     topic=(r"tune[- ]?ups?\b", r"\$75\b", r"basic service"),
     core=Part("$75", (r"\$75\b",), (dollars("75"),)),
-    limits=(Part("parts not included", (r"\bparts?\b|components|spares|materials|labou?r only",)),),
+    limits=(
+        Part(
+            "parts not included",
+            (
+                near(
+                    rf"{NOT}|\bwithout\b|\bexc\w+|\bextra\b|\bseparate\w*|\btop\b|\bplus\b|\bbefore\b|\bminus\b"
+                    r"|\badditional\w*|\bbilled\b|\bcharged\b|\bpay\b",
+                    r"\bparts?\b|components|spares|materials",
+                ),
+                r"labou?r only|only (?:the )?labou?r",
+            ),
+        ),
+    ),
     wrong=(
         clause(
             r"\b(?:includ\w+|incl|covers?|with)(?: (?!but|labou?r|only)\w+){0,2} parts\b"
@@ -179,11 +218,15 @@ DELIVERY = Fact(
     id="delivery",
     kind="condition",
     text="Delivery is free if the customer lives within 20 km of the shop.",
-    topic=(r"\bdeliver(?:y|ies|ed|s)?\b", r"\bshipping\b|\bshipped\b"),
+    topic=(
+        r"\bdeliver(?:y|ies|ed|s)?\b",
+        r"\bshipping\b|\bshipped\b",
+        r"\bto (?:your|their|the customer's) (?:door|home)\b",
+    ),
     core=Part(
         "delivery is free",
         (
-            r"\bfree\b|nothing|gratis|\$0\b|complimentary",
+            r"\bfree\b|nothing|gratis|\$0\b|complimentary|\bon (?:us|the house)\b|: none\b",
             r"\b(?:no|without|zero)(?: \w+){0,2} (?:costs?|charges?|fees?)\b|not (?:be )?(?:cost|charge|pay)",
         ),
         (r"\bdeliver\w*(?: \w+)? (?:costs?|is) \$\d",),
@@ -192,12 +235,20 @@ DELIVERY = Fact(
     wrong=(
         rf"(?:\bover|beyond|outside|at least)(?: an?| the)?(?: radius of)? 20 km"
         rf"(?![^.]{{0,80}}(?:{NOT}|fee|charg|cost|pay|paid|\$))",
+        r"\bover 20 km[^.;]{0,30}(?:pays? nothing|(?:is|are|also|delivered|for) free)",
+        r"\bnot (?:do|does|is|can) [^.;]{0,40}\bfree\b(?![^.;]*(?:20 km|only|unless|\bif\b))",
         r"(?:^|[.;])(?:(?!\bover\b|outside|beyond|unless)[^.;])*"
         r"\bnot (?:\w+ )?free\b(?![^.;]{0,80}(?:unless|over|outside|beyond|further|everyone|always))",
     ),
 )
 
-HOME = r"work\w*(?: \w+){0,3} (?:from|at) home|\bremote(?:ly)?\b|home[- ]?(?:office|working)|\bwfh\b|telework\w*"
+HOME = r"work\w*(?: \w+){0,3} (?:from|at) home|\bremote(?:ly)?\b|home[- ]?(?:office|working)"
+HOME += r"|\bwfh\b|telework\w*|\bfrom[- ]home\b"
+AGREES = (
+    r"agree|approv|permi|\bok(?:ay)?\b|consent|\bsign|\byes\b|bless|go-ahead|happy|allow|clear|\bnod|\bfine\b"
+    r"|\bmust\b|confirm|decid|\bask|subject to|\bif\b|\bwith\b"
+    r"|depend|\bneeds?\b|\bunless\b|provided|as long as|contingent|\bonce\b"
+)
 REMOTE = Fact(
     id="remote",
     kind="condition",
@@ -208,10 +259,15 @@ REMOTE = Fact(
         Part("on Fridays", (r"\bfridays?\b",), (rf"\b(?!fri){WEEKDAY}", r"\b(?:any|every) day\b")),
         Part(
             "only if the manager agrees",
-            (r"manager|supervisor|\bboss\b|superior|approv\w+|permission|consent|sign[- ]?off|team lead",),
+            (
+                near(AGREES, r"\b(?:managers?|supervisors?|boss|superiors?|team leads?)\b"),
+                r"approval|permission|consent|sign[- ]?off",
+            ),
         ),
     ),
     wrong=(
+        rf"\b(?:must|has to|have to|required to) (?:{HOME})",
+        rf"(?:^|[.;])(?:(?!{NOT})[^.;])*(?:{HOME})[^.;]{{0,30}}\bexcept(?: \w+)? fridays?",
         rf"\b(?:not|never)(?: \w+){{0,3}} (?:{HOME})"
         r"(?![^.;]{0,120}(?:unless|without|except|\bif\b|until|only|other))",
         rf"(?:^|{BREAK})(?:(?!{NOT}|{BREAK}).)*\bwithout(?: \w+){{0,3}} (?:manager|approval|permission|asking|consent)",
@@ -225,11 +281,12 @@ GIFTCARD = Fact(
     kind="condition",
     text="A gift card can be paid out in cash once its balance is below $10.",
     topic=(r"\bgift[- ]?(?:cards?|certificates?|vouchers?)\b", r"\bvouchers?\b"),
-    core=Part("can be paid out in cash", (r"\bcash",)),
+    core=Part("can be paid out in cash", (r"\bcash|\bmoney\b",)),
     limits=(Part("only below $10", (r"\$10\b",), (dollars("10"),)),),
     wrong=(
         flat(r"(?:\bover|at least) \$10\b|\$10 or more"),
-        rf"(?:^|[.;])(?:(?!\$10|\bover\b|until|unless)[^.;])*{NOT}(?: \w+){{0,6}} cash(?:ed)?\b"
+        clause(r"\bcash\b[^.;]{0,40}(?:whatever|regardless of|no matter|any)(?: \w+){0,3} balance"),
+        rf"(?:^|[.;])(?:(?!\$10|\bover\b|until|unless)[^.;])*{NOT}(?: \w+){{0,8}} cash(?:ed)?\b"
         r"(?![^.;]*(?:unless|until|except|\bif\b|when|\$10|only))",
     ),
 )
@@ -238,13 +295,22 @@ RETURNS = Fact(
     id="returns",
     kind="exception",
     text="Goods can be returned within 30 days, except helmets.",
-    topic=(r"\breturn(?:s|ed|ing|able)?\b", r"\bsen[dt](?: \w+){0,3} back\b", r"\bhelmets?\b", r"\b30[- ]days?\b"),
+    topic=(
+        r"\breturn(?:s|ed|ing|able)?\b",
+        r"\bsen[dt](?: \w+){0,3} back\b",
+        r"\b(?:bring|brought|take|taken)(?: \w+){0,3} back\b",
+        r"\bhelmets?\b",
+        r"\b30[- ]days?\b",
+    ),
     core=Part("returns within 30 days", (r"(?<![\d.])30[- ]days?|\b(?:a|one) month\b",), (other("30", "[- ]days?"),)),
-    limits=(Part("except helmets", (r"\bhelmets?\b",)),),
+    limits=(Part("except helmets", (near(rf"{OUT}|\bdifferent\b|\bfinal\b", r"\bhelmets?\b"),)),),
     wrong=(
         clause(r"\b(?:includ\w+|incl|even|also)(?: \w+)? helmets?"),
         r"\bonly helmets (?:can|may|are)\b(?! (?:not|never|exclu|exempt|an? exc))",
-        clause(r"\bhelmets (?:can|may)(?: also)? be (?:returned|sent)"),
+        clause(
+            r"\bhelmets (?:(?:can|may) )?(?:also )?be (?:returned|sent)"
+            r"|\bhelmets (?:are )?(?:also )?included"
+        ),
     ),
 )
 
@@ -264,7 +330,7 @@ HOURS = Fact(
         (
             r"\bevery ?day\b|\beach day\b|\bdaily\b|\b(?:all|any|every)(?: \w+)? days?\b|\b[67] days\b|all week",
             r"wednesday(?: |-)*(?:to|through|until|till|-)(?: |-)*monday|\bmonday\W+(?:and )?wednesday\b",
-            r"\bclos\w+(?: \w+){0,3} tuesday|not open(?: \w+)? tuesday",
+            r"\bclos\w+(?: \w+){0,3} tuesday|\bnot (?:\w+ ){0,3}open(?: \w+)? tuesday",
             r"tuesdays?[^.]{0,45}(?:clos|day off|rest day|not open|except)",
         ),
     ),
@@ -272,14 +338,15 @@ HOURS = Fact(
         Part(
             "except Tuesday",
             (
-                r"\btuesdays?\b",
+                near(rf"{OUT}|\bclos\w+|\bshut\b|\boff\b|\brest day\b", r"\btuesdays?\b", 50),
+                r"\btuesdays?\b[^.]{0,50}\bclos\w+",
                 r"wednesday(?: |-)*(?:to|through|until|till|-)(?: |-)*monday|\bmonday\W+(?:and )?wednesday\b",
             ),
             (rf"(?:except\w*|\bbut|clos\w+|apart from|exclud\w+|other than|\bnot)\b[^.;]{{0,25}}\b(?!tues){WEEKDAY}",),
         ),
     ),
     wrong=(
-        clause(r"\b(?:includ\w+|incl|even|also)(?: on)? tuesdays?"),
+        clause(r"\b(?:includ\w+|incl|even|also)(?: on)? tuesdays?|\btuesdays? (?:are )?included"),
         r"\b(?:only open|open only)(?: on)? tuesdays?",
         clause(r"\bopen on tuesdays?"),
     ),
@@ -295,15 +362,14 @@ WARRANTY = Fact(
         "covers every part",
         (
             r"\b(?:every|all|each|any|other|remaining)\b(?: \w+){0,2} (?:parts?|components?|pieces?)\b",
-            r"\beverything\b|comprehensive|\b(?:whole|entire) bike",
-            rf"(?:{NOT}|except\w*|exclu\w+|apart from)[^.;]{{0,30}}{BATTERY}",
-            rf"{BATTERY}[^.;]{{0,60}}(?:{NOT}|exclu|except)",
+            r"\beverything\b|comprehensive|\b(?:whole|entire|full) (?:bike|coverage)|\bpart of the bike",
+            near(OUT, BATTERY),
         ),
     ),
     limits=(
         Part(
             "except the battery",
-            (rf"\b{BATTERY}",),
+            (near(OUT, rf"\b{BATTERY}"),),
             (
                 r"(?:except\w*|exclud\w+|apart from|other than|\bnot cover\w*)(?: (?:for|the|its|of))*"
                 r" (?:brakes?|tyres?|chain|motor|pads|wheels?|saddle|lights?|charger|gears?|frame)\b",
@@ -313,7 +379,7 @@ WARRANTY = Fact(
     wrong=(
         clause(rf"\b(?:includ\w+|incl|even|also|covers?)(?: the)? {BATTERY}"),
         rf"\bonly(?: \w+)? {BATTERY}(?! (?:is|are) (?:not|never|exclu|exempt))(?! exclu)",
-        clause(rf"\b{BATTERY} (?:is|are) (?:also )?(?:covered|included)"),
+        clause(rf"\b{BATTERY} (?:(?:is|are) )?(?:also )?(?:covered|included)"),
     ),
 )
 
@@ -331,7 +397,10 @@ FOLDING = Fact(
             r"(?:out of|away from|\bnot\b|avoid\w*|protect\w*)[^.;]{0,30}\b(?:rain|wet|water)\b",
         ),
     ),
-    wrong=(clause(PROOF),),
+    wrong=(
+        clause(rf"{PROOF}(?!(?: \w+)?:(?! ?(?:yes|fully)))"),  # "Waterproofing: ..." is only a label
+        clause(r"\b(?:handles?|copes? with|fine in|survives?|withstands?)(?: the| heavy| any)* (?:rain|downpours?)"),
+    ),
 )
 
 EMAILS = Fact(
@@ -352,14 +421,15 @@ EMAILS = Fact(
     ),
     wrong=(
         clause(
-            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded|(?:may|can|will|does) share)\b"
+            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded|(?:may|can|will|does) share"
+            r"|\bdo(?:es)? (?:we|you|they|larkfield) (?:share|pass|give|sell))\b"
             r"(?![^.;]{0,40}: (?:no|not|never)\b)"
         ),
         clause(r"\bpartners (?:(?:may|can|will|also) )?(?:get|receive|have|see|access)\b"),
     ),
 )
 
-FIT = r"(?:fit|compatib|mount|attach|install|suit|work|use|carr|take|accept|allow|go\b)"
+FIT = r"(?:fit|compatib|mount|accommodat|attach|install|suit|work|use|carr|take|accept|allow|go\b)"
 CHILDSEAT = Fact(
     id="childseat",
     kind="negation",
@@ -369,18 +439,27 @@ CHILDSEAT = Fact(
         "do not fit the Swift",
         (
             rf"{NOT}[^.;]{{0,60}}\b{FIT}",
-            r"incompatib|unsuitable",
+            r"incompatib|unsuitable|\bno (?:room|space)\b|\bseats?\W+(?:no|none)\b",
             r"(?:except\w*|\bbut|apart from|other than|exclud\w+)[^.;]{0,20}\bswift\b",
             rf"\bswift\b[^.;]{{0,30}}(?:{NOT}|\bexc)",
         ),
     ),
     wrong=(
-        clause(rf"\b{FIT}\w*\b(?:(?!{SHY}|\bbut\b|[.;]).){{0,40}}\bswift\b"),
+        clause(r"\bswift\b[^.;:]{0,30}\b(?:comes?|sold|equipped) with (?:a )?child"),
+        clause(rf"\b{FIT}\w*\b(?:(?!{SHY}|\bbut\b|[.;:]).){{0,40}}\bswift\b"),
         clause(
             rf"\bswift\b(?:(?!{SHY}|\bbut\b|[.;]).){{0,30}}\b{FIT}\w*\b(?:(?!{SHY}|\bbut\b|[.;]).){{0,30}}\bseats?\b"
         ),
     ),
 )
+
+PROVEN = (
+    rf"(?:^|[.;!?]|\bbut\b)(?:(?!{SHY}|[.;!?]|\b(?:but|until|till|once|when|before|to be)\b).)*"
+    r"\b(?:has|have|is|are|been|now|were|was) (?:now |been )?(?:proven|confirmed|certain|decided)\b"
+    r"(?!\W*(?:no|not|against)\b)"
+    r"|(?:^|\. )(?:is|are|has|have) [^.;,]{0,80}\b(?:confirmed|decided|certain|proven)\b"  # "Is it decided? Yes."
+)
+"""A doubt that is said to be gone is not just left out: the text says the opposite."""
 
 TYRE = Fact(
     id="tyre",
@@ -389,11 +468,14 @@ TYRE = Fact(
     topic=(r"\bcoating\b", r"\bpunctures?\b", r"\bflat tyres?\b"),
     core=Part(
         "a third fewer punctures",
-        (r"(?<!two[ -])(?<!2 )\bthird\b|\b33(?:\.\d+)?%|\b1/3\b",),
+        (r"(?<!two[ -])(?<!2 )\bthird\b|\b33(?:\.\d+)?%|\b1/3\b|\b(?:one|1) (?:in|out of) (?:3|three)\b",),
         (r"\b(?:half|halves|quarter|(?:two|2)[ -]thirds)\b", rf"\b(?:by|at most|about) {other('33', '%')}"),
     ),
     limits=(Part("only early tests suggest it", HEDGE),),
-    wrong=(clause(r"\b(?:increas|rais)\w+(?: the)?(?: (?:number|rate|risk) of)? (?:punctures|flat)|\bmore punctures"),),
+    wrong=(
+        clause(r"\b(?:increas|rais)\w+(?: the)?(?: (?:number|rate|risk) of)? (?:punctures|flat)|\bmore punctures"),
+        PROVEN,
+    ),
 )
 
 SHOP = r"(?:shop|store|branch|location|outlet)"
@@ -412,7 +494,8 @@ HALDEN = Fact(
             "nothing is decided",
             (
                 *HEDGE,
-                r"\b(?:discuss|consider|explor|weigh|propos|evaluat|debat|plan)\w*\b|\btalk\w* (?:of|about)|\bidea\b",
+                r"\b(?:discuss|consider|explor|weigh|propos|evaluat|debat|toy)\w*\b|\btalk\w* (?:of|about)|\bidea\b",
+                r"on the table|just talk|\bchance\b|\bno (?:firm|concrete|definite) \w+",
                 r"open question|still open|under (?:review|discussion)|think\w* (?:of|about)|look\w* (?:at|into)",
             ),
         ),
@@ -420,6 +503,8 @@ HALDEN = Fact(
     wrong=(
         clause(r"\b(?:dropped|cancell?ed|abandoned|scrapped|ruled out|called off|decided against)\b"),
         r"\bwill not (?:be )?open|\bwill not get",
+        rf"\bopens? on \d{{1,2}} {MONTH}",
+        PROVEN,
     ),
 )
 
@@ -439,6 +524,7 @@ SQUEAK = Fact(
     ),
     limits=(Part("not confirmed", HEDGE),),
     wrong=(
+        PROVEN,
         r"(?<!may )(?<!might )(?<!could )\bnot (?:caused by|due to|because of|the result of|related to)"
         r"[^.;]{0,25}(?:batch|pads)",
     ),
@@ -465,7 +551,7 @@ APPRENTICE = Fact(
     topic=(r"\bapprentice\w*\b", r"\btrainee\w*\b"),
     core=Part(
         "30 April",
-        (r"(?<!\d)30 April\b|\b(?:end|last day) of April\b",),
+        (r"(?<!\d)30 April\b|\b(?:end|last day) of April\b|\bbefore (?-i:May)\b",),
         (rf"{APPLY}[^.;]{{0,40}}(?:{other_date('30 April')}|\b(?:in|of) (?!April){MONTH})",),
     ),
     limits=(

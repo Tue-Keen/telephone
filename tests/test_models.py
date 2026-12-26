@@ -21,7 +21,7 @@ def server(monkeypatch):
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"] or 0)) or "null")
             self.server.got.append((self.path, self.headers, body))
             status, answer, *headers = self.server.answers.pop(0)
             self.send_response(status)
@@ -29,6 +29,8 @@ def server(monkeypatch):
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(answer.encode() if isinstance(answer, str) else json.dumps(answer).encode())
+
+        do_GET = do_POST  # What a redirect turns into
 
         def log_message(self, *args):
             pass
@@ -102,6 +104,85 @@ def test_a_bad_key_or_address_is_refused_without_showing_it():
     assert KEY not in str(error.value)
     with pytest.raises(ValueError, match="full address"):
         ChatModel("localhost:1234/v1", "tiny")
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        f"http:/me:{KEY}@localhost/v1",
+        f"me:{KEY}@localhost:1234/v1",
+        f"http://me:{KEY}/v1",
+        f"http://me:{KEY}%40localhost/v1",
+        f"http://[me:{KEY}/v1",
+        f"http://localhost/v1?key={KEY}",
+        f"http://localhost/v1#{KEY}",
+        f"http://localhost/{KEY} /v1",
+    ],
+)
+def test_a_mistyped_address_is_not_repeated(address):
+    with pytest.raises(ValueError) as error:
+        ChatModel(address, "tiny")
+    assert KEY not in str(error.value)
+
+
+def test_a_key_in_the_path_is_used_but_never_shown(server):
+    server.answers = [(404, f"Cannot POST /{KEY}/v1/chat/completions"), said("Hello")]
+    address = server.url.replace("/v1", f"/api/{KEY}/v1")
+    model = ChatModel(address, "tiny")
+    with pytest.raises(ModelError) as error:
+        model.complete("", "Hi")
+    assert KEY not in str(error.value) + repr(model)
+    assert model.complete("", "Hi").text == "Hello"
+    assert server.got[0][0] == f"/api/{KEY}/v1/chat/completions"
+    assert model.settings["url"] == address.replace(KEY, "[key]")
+
+
+@pytest.mark.parametrize("size", range(models.LONGEST_QUOTE - len(KEY) - 5, models.LONGEST_QUOTE + 1))
+@pytest.mark.parametrize("shape", [str, lambda text: {"error": {"message": text}}])
+def test_a_key_across_the_cut_is_not_shown_in_part(server, size, shape):
+    server.answers = [(400, shape("." * size + KEY))]
+    with pytest.raises(ModelError) as error:
+        ChatModel(server.url, "tiny", key=KEY).complete("", "Hi")
+    assert KEY[:3] not in str(error.value)
+
+
+def test_the_key_is_not_in_the_error_for_something_that_is_no_reply(server):
+    server.answers = [(200, {"error": f"Unknown {KEY}"})]
+    with pytest.raises(ModelError, match=r"no chat reply: Unknown \[key\]"):
+        ChatModel(server.url, "tiny", key=KEY).complete("", "Hi")
+
+
+def test_a_redirect_does_not_get_the_key(server):
+    server.answers = [(302, "", ("Location", server.url + "/elsewhere")), said("Hello")]
+    ChatModel(server.url, "tiny", key=KEY).complete("", "Hi")
+    first, second = server.got
+    assert first[1]["Authorization"] and second[0] == "/v1/elsewhere"
+    assert KEY not in str(second[1])
+
+
+def test_a_key_in_a_reply_is_hidden_but_a_dummy_key_garbles_nothing(server):
+    server.answers = [said(f"My key is {KEY}."), said("There are none left.")]
+    assert ChatModel(server.url, "tiny", key=KEY).complete("", "Hi").text == "My key is [key]."
+    assert ChatModel(server.url, "tiny", key="none").complete("", "Hi").text == "There are none left."
+
+
+def test_a_word_of_the_address_is_not_taken_out_of_a_reply(server):
+    server.answers = [said("The delivery is free.")]
+    model = ChatModel(server.url.replace("/v1", "/delivery/v1"), "tiny")
+    assert model.complete("", "Hi").text == "The delivery is free."
+
+
+def test_settings_hold_no_key():
+    with pytest.raises(ValueError, match=models.KEY_VARIABLE):
+        ChatModel("http://localhost/v1", "tiny", extra={"a": [{"apiKey": KEY}]})
+    model = ChatModel("http://localhost/v1", "tiny", key=KEY, extra={"a": [{"user": KEY}], "max_tokens": 5})
+    assert model.settings["a"] == [{"user": "[key]"}] and model.settings["max_tokens"] == 5
+    assert KEY not in repr(model)
+
+
+def test_half_an_emoji_is_replaced(server):
+    server.answers = [said("Hi \ud83d there 📞")]
+    assert ChatModel(server.url, "tiny").complete("", "Hi").text == "Hi \ufffd there 📞"
 
 
 def test_a_busy_server_is_asked_again(server, waits):

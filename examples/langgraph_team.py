@@ -25,7 +25,7 @@ def market_researcher(state: State) -> State:
 
 
 def writer(state: State) -> State:
-    return {"report": "Every order gets a discount of up to 15%."}  # Forgets the $500
+    return {"report": "We give discounts of up to 15%."}  # Forgets the $500
 
 
 def build():

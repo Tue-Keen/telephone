@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from telephone.types import SOURCE, Fact, Result, Status
+from telephone.types import SOURCE, Fact, Result, Status, Trace
 
 
 @dataclass(frozen=True)
@@ -41,6 +41,9 @@ class Score:
     name: str
     total: Tally
     runs: tuple[Tally, ...]
+    blamed: int = 0  # Lost here, and not whole at the end because of it
+    carried: int = 0  # Not kept here, but another text on the way had it in full
+    silent: int = 0  # Runs in which the agent's text mentions none of the facts
 
     @property
     def lowest(self) -> Tally | None:
@@ -55,7 +58,7 @@ class Score:
 class FactScore:
     fact: str
     arrived: Tally  # One count for each run, by the state at the end
-    first_lost: dict[str, int]  # Agent, and in how many runs it was the first to lose the fact
+    first_lost: dict[str, int]  # Agent, and in how many runs it lost the fact for the end. Two can do so side by side
 
 
 @dataclass(frozen=True)
@@ -84,17 +87,72 @@ def given(result: Result) -> dict[tuple[int, str], Status]:
     return states
 
 
+def agent_names(trace: Trace) -> list[str]:
+    """Who spoke at each position. The adapters call the second turn of "lead" "lead (2)": that is still the lead."""
+    names: list[str] = []
+    for step in trace.steps:
+        again = re.fullmatch(r"(.+) \((?:[2-9]|[1-9]\d+)\)", step.agent, re.DOTALL)
+        names.append(again[1] if again and again[1] in names else step.agent)
+    return names
+
+
+def culprits(result: Result) -> set[tuple[int, str]]:
+    """The turns, by position and fact id, because of which a fact is not whole at the end.
+
+    Found by going back from the last text: a turn that was given the fact in full is where it was lost. If it was
+    not, the search goes on in the texts it was given. What an agent left out while another one carried it on is
+    therefore not held against it.
+    """
+    states, last = given(result), len(result.trace.steps) - 1
+    read: list[list[int]] = []  # The positions of the texts that each turn was given
+    spoken: dict[str, int] = {}
+    for position, step in enumerate(result.trace.steps):
+        read.append([spoken[name] for name in step.received if name in spoken])
+        spoken[step.agent] = position
+    found = set()
+    for fact in result.trace.facts:
+        if result.final(fact) == Status.KEPT:
+            continue
+        to_visit, visited = [last], set()
+        while to_visit:
+            position = to_visit.pop()
+            if position in visited:
+                continue
+            visited.add(position)
+            if states[position, fact] == Status.KEPT:
+                found.add((position, fact))
+            else:
+                to_visit += read[position]
+    return found
+
+
+def was_carried(result: Result, blamed: set[tuple[int, str]], position: int, fact: str) -> bool:
+    """Whether another text on the way had a fact in full that this turn was given but did not keep."""
+    if result.final(fact) == Status.KEPT:
+        return True
+    was_given = given(result)[position, fact] == Status.KEPT
+    return was_given and (position, fact) not in blamed and any(fact == lost for _, lost in blamed)
+
+
+def is_silent(result: Result, position: int) -> bool:
+    """Whether the text mentions none of several facts, as when a reviewer only answers "Fine."."""
+    findings = [result.findings[position, fact] for fact in result.trace.facts]
+    return len(findings) > 1 and all(f.status == Status.MISSING and not f.quote for f in findings)
+
+
 def counted_turns(result: Result) -> dict[tuple[str, str], int]:
     """For each agent and fact, the position of the turn that the agent is judged on.
 
-    That is its last turn in which it was given the fact in full. So a fact counts once however often the
-    agent speaks, and an opening message such as "please start" is not held against an agent that has the
-    fact right later. An agent that was never given the fact in full has no entry.
+    That is the turn because of which the fact did not arrive, or else its last turn in which it was given the
+    fact in full. So a fact counts once however often the agent speaks, and an opening message such as "please
+    start" is not held against an agent that has the fact right later. An agent that was never given the fact in
+    full has no entry.
     """
-    turns: dict[tuple[str, str], int] = {}
+    agents, turns = agent_names(result.trace), {}
     for (position, fact), state in given(result).items():
         if state == Status.KEPT:
-            turns[result.trace.steps[position].agent, fact] = position  # Positions rise, so the last one stays
+            turns[agents[position], fact] = position  # Positions rise, so the last one stays
+    turns.update({(agents[position], fact): position for position, fact in sorted(culprits(result))})
     return turns
 
 
@@ -119,20 +177,10 @@ def score(results: Sequence[Result], facts: Iterable[Fact]) -> list[Scores]:
 
 
 def _score_group(team: str, model: str, scripted: bool, results: list[Result], known: dict[str, Fact]) -> Scores:
-    # Per run: agent, fact and what the agent made of it, in the order in which the turns were taken
-    judged = [
-        [(agent, fact, result.findings[position, fact].status) for (agent, fact), position in _in_order(result)]
-        for result in results
-    ]
+    runs = [_judge_run(result) for result in results]
     ends = [{fact: result.final(fact) for fact in result.trace.facts} for result in results]
-    first: dict[str, Counter[str]] = {}
-    for run in judged:
-        seen: set[str] = set()
-        for agent, fact, status in run:
-            if status != Status.KEPT and fact not in seen:
-                seen.add(fact)
-                first.setdefault(fact, Counter())[agent] += 1
-    agents = dict.fromkeys(step.agent for result in results for step in result.trace.steps)
+    first = Counter((j.fact, j.agent) for run in runs for j in run if j.blamed)
+    agents = dict.fromkeys(name for result in results for name in agent_names(result.trace))
     planted = [fact for fact in known if any(fact in end for end in ends)]
     kinds = dict.fromkeys(known[fact].kind for fact in planted)
     return Scores(
@@ -140,28 +188,56 @@ def _score_group(team: str, model: str, scripted: bool, results: list[Result], k
         model=model,
         scripted=scripted,
         runs=len(results),
-        arrived=_add_up("arrived", [list(end.values()) for end in ends]),
-        agents=tuple(_add_up(name, [[s for a, _, s in run if a == name] for run in judged]) for name in agents),
-        kinds=tuple(
-            _add_up(kind, [[s for _, f, s in run if known[f].kind == kind] for run in judged]) for kind in kinds
-        ),
+        arrived=Score("arrived", Tally.of(s for end in ends for s in end.values()), _each(e.values() for e in ends)),
+        agents=tuple(_add_up(name, [[j for j in run if j.agent == name] for run in runs]) for name in agents),
+        kinds=tuple(_add_up(kind, [[j for j in run if known[j.fact].kind == kind] for run in runs]) for kind in kinds),
         facts=tuple(
             FactScore(
                 fact,
                 Tally.of(end[fact] for end in ends if fact in end),
-                dict(first.get(fact, Counter()).most_common()),
+                {agent: count for (lost, agent), count in first.most_common() if lost == fact},
             )
             for fact in planted
         ),
     )
 
 
-def _in_order(result: Result) -> list[tuple[tuple[str, str], int]]:
-    return sorted(counted_turns(result).items(), key=lambda item: item[1])
+@dataclass(frozen=True)
+class _Judged:
+    """What one agent made of one fact that it was given in full, in one run."""
+
+    agent: str
+    fact: str
+    status: Status
+    blamed: bool
+    carried: bool
+    silent: bool
 
 
-def _add_up(name: str, runs: list[list[Status]]) -> Score:
-    return Score(name, Tally.of(s for run in runs for s in run), tuple(Tally.of(run) for run in runs if run))
+def _judge_run(result: Result) -> list[_Judged]:
+    blamed = culprits(result)
+    judged = []
+    for (agent, fact), position in counted_turns(result).items():
+        status = result.findings[position, fact].status
+        carried = status != Status.KEPT and was_carried(result, blamed, position, fact)
+        judged.append(_Judged(agent, fact, status, (position, fact) in blamed, carried, is_silent(result, position)))
+    return judged
+
+
+def _add_up(name: str, runs: list[list[_Judged]]) -> Score:
+    every = [judged for run in runs for judged in run]
+    return Score(
+        name,
+        Tally.of(judged.status for judged in every),
+        _each((judged.status for judged in run) for run in runs),
+        blamed=sum(judged.blamed for judged in every),
+        carried=sum(judged.carried for judged in every),
+        silent=sum(bool(run) and all(judged.silent for judged in run) for run in runs),
+    )
+
+
+def _each(runs: Iterable[Iterable[Status]]) -> tuple[Tally, ...]:
+    return tuple(tally for run in runs if (tally := Tally.of(run)).total)
 
 
 def _share(tally: Tally) -> float:

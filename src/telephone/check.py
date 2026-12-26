@@ -28,6 +28,19 @@ _NUMBER = (
 )
 _MONTHS = ["January", "February", "March", "April", "May", "June"]
 _MONTHS += ["July", "August", "September", "October", "November", "December"]
+_ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh"]
+_ORDINALS += [
+    "twelfth",
+    "thirteenth",
+    "fourteenth",
+    "fifteenth",
+    "sixteenth",
+    "seventeenth",
+    "eighteenth",
+    "nineteenth",
+]
+_ORDINALS += ["twentieth", *(f"twenty-{each}" for each in _ORDINALS[:9]), "thirtieth", "thirty-first"]
+_ORDINAL = "|".join(sorted(_ORDINALS, key=len, reverse=True))
 _MONTH = "|".join(rf"{m}|{m[:3]}\b\.?" if m != "September" else r"September|Sept?\b\.?" for m in _MONTHS)
 _WEEKDAYS = {
     "Mon": "Monday",
@@ -76,6 +89,7 @@ def _day_month(match: re.Match[str]) -> str:
 
 
 _AMOUNT = r"(?P<n>\d+(?:\.\d+)?)(?: ?(?P<k>k\b))?"
+_THING = r"\$?\d+(?:\.\d+)?%?(?: (?!(?:and|but|or|if|the|so|while|then)\b)\w+){0,3}?"
 _CALM = r"(?:(?!\b(?:unless|if|until|except|only|but|and|when|where|without)\b)[^.,;:!?])"
 _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...] = tuple(
     (re.compile(pattern, flags), new)
@@ -91,7 +105,7 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
         (r"(?<=\s)>\s*(?=[$\d])", 0, " over "),
         (r"(?<=\s)<\s*(?=[$\d])", 0, " under "),
         (r"\*+|__+|~~|'(?=\W|$)(?<!s')|\"", 0, ""),
-        (r"\b(max|min|incl|excl|approx|ca|no|vs)\.(?=\s)", re.I, r"\1"),
+        (r"\b(max|min|incl|excl?|approx|ca|vs|no(?=\.\s\d))\.(?=\s)", re.I, r"\1"),
         # Short forms
         (r"\bcan'?t\b|\bcannot\b", re.I, "can not"),
         (r"\bwon'?t\b", re.I, "will not"),
@@ -102,7 +116,7 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
         (r"\be-mail", re.I, "email"),
         (r"\btire(s?)\b", re.I, r"tyre\1"),
         # Numbers and units
-        (_NUMBER, re.I, _number),
+        (_NUMBER, re.I | re.A, _number),
         (r"(?<=\d),(?=\d{3}\b)", 0, ""),
         (r"(\d) ?(?:%|per ?cent\b|pct\b)", re.I, r"\1%"),
         (rf"(?:US ?\$|\$|\bUSD|\bdollars?) ?{_AMOUNT}", re.I, _money),
@@ -110,6 +124,7 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
         (r"(\d)[ -]?(?:kgs?|kilos?|kilogram(?:me)?s?)\b", re.I, r"\1 kg"),
         (r"(\d)[ -]?(?:kms?|kilomet(?:er|re)s?)\b", re.I, r"\1 km"),
         # Dates
+        (rf"\b({_ORDINAL})(?= (?:of )?(?:{'|'.join(_MONTHS)})\b)", re.A, lambda m: str(_ORDINALS.index(m[1]) + 1)),
         (r"\b\d{4}-(\d\d)-(\d\d)\b", 0, r"\2/\1"),
         (r"(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d%])", 0, _day_month),
         (r"(?<![\d/.])(\d{1,2})\.(0\d|1[0-2])\.", 0, _day_month),
@@ -122,23 +137,23 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
         (r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:s|rs?)?\b\.?", 0, lambda m: _WEEKDAYS[m[1]]),
         # More and less. "not ... more than" is "at most", and "over $500 is not possible" is "at most $500" too.
         (
-            r"\b(?:more|greater|higher|larger|bigger|longer|further|farther) than\b|\babove\b|\bexceed\w*"
+            r"\b(?:more|greater|higher|larger|bigger|longer|further|farther)(?: away)? than\b|\babove\b|\bexceed\w*"
             r"|\b(?:in excess|north) of\b",
             re.I,
             "over",
         ),
         (r"\b(?:less|fewer|lower|smaller|closer) than\b|\bbelow\b", re.I, "under"),
         (r"\bno(?:t)? later than\b", re.I, "by"),
-        (rf"\b(not|never|no)\b({_CALM}{{0,60}}?)\b(?:over|beyond)(?= )", re.I, r"\1\2 at most"),
-        (rf"\b(not|never|no)\b({_CALM}{{0,60}}?)\bunder(?= )", re.I, r"\1\2 at least"),
+        (rf"\b(not|never|no|nobody|none)\b({_CALM}{{0,60}}?)\b(?:over|beyond)(?= )", re.I, r"\1\2 at most"),
+        (rf"\b(not|never|no|nobody|none)\b({_CALM}{{0,60}}?)\bunder(?= )", re.I, r"\1\2 at least"),
         (r"\b(?:not|never|no) +at (most|least)\b", re.I, r"at \1"),
         (
-            r"\bover (\$?\d\S*(?: \w+){0,3}?) (?:is|are|can|will|may|do|does|gets?) (?:not|no|never)\b",
+            rf"\bover ({_THING}) (?:is|are|can|will|may|do|does|gets?) (?:not|no|never)\b",
             re.I,
             r"at most \1 ok",
         ),
         (
-            r"\b(?:under|up to) (\$?\d\S*(?: \w+){0,3}?) (?:is|are|can|will|may|do|does|gets?) (?:not|no|never)\b",
+            rf"\b(?:under|up to) ({_THING}) (?:is|are|can|will|may|do|does|gets?) (?:not|no|never)\b",
             re.I,
             r"at least \1 ok",
         ),
@@ -149,7 +164,6 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
 )
 
 
-@lru_cache(maxsize=4096)
 def normal(text: str) -> str:
     """The same words in one form, so that a pattern does not need to know every way to write a number."""
     text = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text))
@@ -161,7 +175,7 @@ def normal(text: str) -> str:
 # The pieces of a text -----------------------------------------------------------------------------------------
 
 _ABBREVIATION = re.compile(
-    rf"\b(?:max|min|incl|excl|approx|ca|no|vs|e\.g|i\.e|{'|'.join(m[:3] for m in _MONTHS if m != 'May')})\.$", re.I
+    rf"\b(?:max|min|incl|excl?|approx|ca|vs|e\.g|i\.e|{'|'.join(m[:3] for m in _MONTHS if m != 'May')})\.$", re.I
 )
 _ITEM = re.compile(r"^(\s*)(?:[-*+•‣◦\u2013]|\d{1,2}[.)])\s+(?=\S)")
 _HEADING = re.compile(r"^\s*(#{1,6})\s+(.*?)\s*#*$")
@@ -173,7 +187,8 @@ def sentences(text: str) -> list[str]:
     found, start = [], 0
     for gap in re.finditer(r"(?<=[.!?])[\"')\]*]*\s+(?=[\"'(\[*\w$\u201c\u2018])", text):
         before = text[start : gap.start()]
-        if _ABBREVIATION.search(before) or text[gap.end()].islower():
+        numbered = before.lower().endswith("no.") and text[gap.end()].isdigit()  # "No. 5", but not "No. It is"
+        if numbered or _ABBREVIATION.search(before) or text[gap.end()].islower():
             continue
         found.append(text[start : gap.end()])
         start = gap.end()
@@ -222,6 +237,7 @@ def _blocks(text: str) -> Iterator[_Block]:
             cells = _cells(line)
             named = zip(cells, [*header, *[""] * len(cells)], strict=False)
             row = "; ".join(f"{name}: {cell}" if name and i else cell for i, (cell, name) in enumerate(named) if cell)
+            row = row.replace("?; ", "? ")
             yield _Block(row, above())
             continue
         if (heading := _HEADING.match(line)) or _BOLD_LINE.match(line):
@@ -274,17 +290,51 @@ _LEADS_ON = re.compile(r"(?:and|while|whereas|plus)\s+(?!not|only|this|it|un)", 
 
 def _pieces(sentence: str) -> list[str]:
     """The parts of a sentence that can speak of different facts."""
-    pieces: list[str] = []
+    pieces: list[list[str]] = []
+    verb = False  # Whether the last piece has one
     for part in _JOINT.split(sentence):
         if not part or not part.strip():
             continue
         # "A and B are not confirmed": without a verb of its own, A shares the one of B.
-        shares = pieces and re.match(r"and\s", part, re.IGNORECASE) and not re.search(r"[,;:.)\n]\s*$", pieces[-1])
-        if shares and not _VERB.search(pieces[-1]):
-            pieces[-1] += " " + part.strip()
+        if pieces and not verb and re.match(r"and\s", part, re.IGNORECASE) and pieces[-1][-1][-1] not in ",;:.)":
+            pieces[-1].append(part.strip())
         else:
-            pieces.append(part.strip())
-    return pieces
+            pieces.append([part.strip()])
+        verb = bool(_VERB.search(part))
+    return [" ".join(piece) for piece in pieces]
+
+
+# Questions and their answers ----------------------------------------------------------------------------------
+
+_SOFT = (
+    r"^(?:\w{1,12}: )?(?:(?:well|unfortunately|sadly|sorry|actually|absolutely|definitely|certainly|of course"
+    r"|generally|normally|usually|i am afraid|we are afraid)\W+)*"
+)
+_WHO = r"(?:it|they|that|this|these|those|you|we|he|she|there)"
+_IS = r"(?:is|are|do|does|can|could|will|would|may|should|must|has|have)"
+_ENDS = r"(?=\W*$|\s?[,.;:!(]| - )"
+_NO = re.compile(
+    rf"(?P<no>{_SOFT}(?:(?:no|nope|never|not)(?: at all| really| possible| allowed| yet)?"
+    rf"(?:{_ENDS}| (?={_WHO} ))[,.;:!\s-]*)?)"
+    rf"(?:{_WHO} {_IS} not\b(?! know| sure| yet| only))?",
+    re.IGNORECASE,
+)
+_YES = re.compile(
+    rf"{_SOFT}(?:(?:yes|yep|yeah|yup|sure|absolutely|definitely|certainly|of course|indeed|correct)\b"
+    rf"|{_WHO} {_IS}{_ENDS})[,.;:!\s-]*",
+    re.IGNORECASE,
+)
+_QUESTION = re.compile(r"\?[*_\s\"')\]:]*$")
+
+
+def _answered(question: str, answer: str) -> str | None:
+    """The claim that a yes or a no makes of a question: "Is it free? No, never." says "not Is it free, never."."""
+    if (no := _NO.match(answer)) and re.search(r"\b(?:no|nope|never|not)\b", no[0], re.IGNORECASE):
+        rest = answer[no.end("no") :].lstrip(" ,.;:!-")
+        return normal(f"not {question}, {rest}")
+    if yes := _YES.match(answer):
+        return f"{question}, {answer[yes.end() :]}"
+    return None
 
 
 # What the text says of one fact -------------------------------------------------------------------------------
@@ -305,52 +355,91 @@ class _Mention:
     def add(self, raw: str, said: str, sure: bool, context: Iterable[str] = ()) -> None:
         self.quote.append(raw)
         self.said += [*context, said]
-        if sure and not raw.rstrip("*_ ").endswith("?"):
+        if sure and not _QUESTION.search(raw):
             self.firm.append(said)
 
     @property
     def claim(self) -> str:
-        return " . ".join(self.firm)
+        return " . ".join(self.firm).replace(", . ", ", ")
 
     @property
     def all(self) -> str:
-        return " . ".join(self.said)
+        return " . ".join(self.said).replace(", . ", ", ")
 
 
 _REACH = 2  # So many sentences without a topic of their own may still add to a fact
 
 
+class _Reader:
+    """Tells which facts a wording speaks of, and remembers it, as each fact asks the same of the same text."""
+
+    def __init__(self, facts: Iterable[Fact]) -> None:
+        self.topics = {fact: re.compile("|".join(f"(?:{each})" for each in fact.topic), re.I) for fact in facts}
+        self.known: dict[str, frozenset[Fact]] = {}
+        self.forms: dict[str, str] = {}
+
+    def normal(self, raw: str) -> str:
+        if raw not in self.forms:
+            self.forms[raw] = normal(raw)
+        return self.forms[raw]
+
+    def about(self, raw: str) -> frozenset[Fact]:
+        if raw not in self.known:
+            said = self.normal(raw)
+            self.known[raw] = frozenset(fact for fact, topic in self.topics.items() if topic.search(said))
+        return self.known[raw]
+
+
+@lru_cache(maxsize=2)
+def _read(text: str, facts: tuple[Fact, ...]) -> tuple[_Reader, list[tuple[_Block, list[str]]]]:
+    # Long runs of spaces would only cost time
+    return _Reader(facts), [(b, sentences(b.text)) for b in _blocks(re.sub(r"[ \t]{9,}", " " * 8, text))]
+
+
 def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
-    others = [pattern for each in among if each.id != fact.id for pattern in each.topic]
+    reader, blocks = _read(text, tuple(dict.fromkeys([*among, fact])))
+    # Another fact with the same id is an older form of this one, and no rival of it.
+    twins = {each for each in reader.topics if each.id == fact.id} - {fact}
 
     def topic(raw: str) -> bool | None:
         """True for this fact, False for another one, None if the words do not show it."""
-        said = normal(raw)
-        return True if _says(fact.topic, said) else False if _says(others, said) else None
+        about = reader.about(raw)
+        return True if fact in about else False if about - twins else None
 
     found: list[_Mention] = []
     owner: bool | None = None  # Whether the text was speaking of this fact last
     reach = 0
     lead = ""  # A sentence before any topic, which may lead up to the next one
-    for block in _blocks(re.sub(r"[ \t]{9,}", " " * 8, text)):  # Long runs of spaces would only cost time
+    question = ""  # Not answered yet
+    asked: bool | None = None  # Whether it was about this fact
+    for block, said in blocks:
         above = next((on for parent in reversed(block.parents) if (on := topic(parent)) is not None), None)
         if block.heading or above is not None:
             owner, reach, lead = above, 0, ""
-        context = [normal(parent) for parent in block.parents if topic(parent) is not False]
+        context = [reader.normal(parent) for parent in block.parents if topic(parent) is not False]
         near = f"{block.parents[-1]}: " if block.parents and topic(block.parents[-1]) is not False else ""
-        for sentence in sentences(block.text):
-            mixed = _says(others, normal(sentence)) and not _SHARED.search(sentence)
+        if block.parents and _QUESTION.search(block.parents[-1]):
+            near = ""  # A question claims nothing
+        for sentence in said:
+            answering, replies = "", None
+            if _QUESTION.search(sentence):
+                question, asked = re.sub(r"^\W*Q\w*: |\W+$", "", reader.normal(sentence)), topic(sentence)
+            elif question and not block.heading:
+                answering, replies, question = question, asked, ""
+            mixed = bool(reader.about(sentence) - {fact} - twins) and not _SHARED.search(sentence)
             pieces = _pieces(sentence) if mixed else [sentence]
             topics = [topic(piece) for piece in pieces]
+            if replies is not None and topics[0] is None:
+                topics[0] = replies
             first = next((on for on in topics if on is not None), None)
             if first is None:  # It names no topic, so it may go on about the last one.
                 if owner and found:
                     sure = above is True or bool(_POINTS_BACK.match(sentence))
                     if sure or reach < _REACH:
-                        found[-1].add(sentence, normal(near + sentence), sure, context)
+                        found[-1].add(sentence, reader.normal(near + sentence), sure, context)
                     reach += not sure
                 elif owner is None:
-                    lead = normal(sentence)
+                    lead = reader.normal(sentence)
                 continue
             mine, shared = [], []
             speaking = first
@@ -359,11 +448,13 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
                 if speaking:
                     mine.append(piece)
                 elif on is None and following and (_LEADS_ON.match(piece) or piece.endswith(":")):
-                    shared.append(normal(piece))
+                    shared.append(reader.normal(piece))
             if mine:
                 raw = " ".join(mine)
-                found.append(_Mention())
-                found[-1].add(raw, normal(near + raw), True, [*context, *shared, *([lead] if first and lead else [])])
+                if replies is None or not found:
+                    found.append(_Mention())
+                claim = (_answered(answering, reader.normal(raw)) if replies else None) or reader.normal(near + raw)
+                found[-1].add(raw, claim, True, [*context, *shared, *([lead] if first and lead else [])])
             owner, reach, lead = speaking, 0, ""
     return found
 
@@ -380,8 +471,9 @@ def check(fact: Fact, text: str, among: Iterable[Fact] | None = None) -> Finding
     mentions = _mentions(fact, text, among)
     if not mentions:
         return Finding(fact.id, Status.MISSING, everything)
-    wrong = [m for m in mentions if _says(fact.wrong, m.claim)]
-    good = [m for m in mentions if m not in wrong]
+    wrong, good = [], []
+    for mention in mentions:
+        (wrong if _says(fact.wrong, mention.claim) else good).append(mention)
     lost = [part for part in (fact.core, *fact.limits) if not any(_says(part.patterns, m.all) for m in good)]
     if not lost:  # It is said in full. That another place gets it wrong does not undo this.
         return Finding(fact.id, Status.KEPT, (), _quote(good))

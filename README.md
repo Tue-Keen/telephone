@@ -67,14 +67,33 @@ result = judge(trace, PACK)
 **A conversation** that you exported as a list of messages works through `trace_messages`. The folder
 [`examples`](examples) has a small complete program for each.
 
-Agents that are not meant to pass everything on, such as a reviewer who only answers "Fine.", should be left out:
-see `skip` in the adapters.
+Leave out agents that are not meant to pass everything on, such as a reviewer who only answers "Fine.":
+`Recorder(skip=["Reviewer"])`. The adapters have `skip` too.
 
 ## In CI
 
 `--fail-under 80` ends with an error when fewer than 80% of the facts reach the end unharmed.
 
-<!-- results -->
+## First results
+
+Gemma 4 E4B (4-bit) in LM Studio, the built-in row of four agents, temperature 0.7, three runs on 26 December 2026:
+
+| Agent | Given in full | Kept | Missing |
+|---|---|---|---|
+| Researcher | 60 | 58 | 2 |
+| Summarizer | 58 | 31 | **27** |
+| Writer | 31 | 31 | 0 |
+| Reviewer | 31 | 31 | 0 |
+
+**31 of 60 facts arrived whole** (9 to 11 of 20 per run). In these runs the model never told an untruth: whatever got
+lost simply went missing. The final guides read well and give no hint that there was a deadline, a weight limit or a
+second set of rules. The 180 kg limit of the cargo bike did not survive a single run.
+
+This is one small model, one text and three runs, so it says little about other models. The runs are in
+[`results`](results), and `telephone compare results/*.json` shows them again.
+
+![Report of the first run: 9 of 20 facts arrived whole, and the Summarizer lost 11](docs/report.png)
+
 
 ## How far to trust it
 
@@ -83,6 +102,10 @@ limits:
 
 - **An unusual wording can be misread.** The report therefore always shows what the agent wrote. Read it before you
   blame anyone.
+- **How often?** On the 12 real texts above, labelled by hand first, an earlier version was wrong about 4 of 151 kept
+  facts; those cases are fixed. On six new texts in styles it had never seen, 93 of 120 verdicts were right. In
+  ordinary prose that was 74 of 80. **YAML and true/false quizzes confuse it**: do not use it on those yet. The new
+  texts were written and labelled by an AI agent, so take the numbers as a rough guide.
 - **It is mild on purpose.** When a wording is unclear it says "kept", so it misses some losses.
 - **English only**, and the 20 facts are about one invented shop. You can write your own with `Fact` and `Part`.
 - **Losing a fact is not always wrong.** A summary has to leave something out. Telephone shows what went, and you

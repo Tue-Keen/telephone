@@ -66,6 +66,12 @@ def test_facts_and_team_can_be_chosen(shown, model, monkeypatch):
     "wrong",
     [
         ["--set", "api_key=1"],
+        ["--set", "Authorization=Bearer 1"],
+        ["--set", "auth=1"],
+        ["--set", 'extra_headers={"Authorization": "1"}'],
+        ["--set", 'provider={"api_key": "1"}'],
+        ["--set", 'a=[{"b": {"access_token": "1"}}]'],
+        ["--set", "provider={'api_key': '1'}"],
         ["--set", "x"],
         ["--facts", "nonsense"],
         ["--facts", ","],
@@ -91,6 +97,21 @@ def test_a_file_that_is_no_trace_is_refused(text, tmp_path, capsys):
     (tmp_path / "t.json").write_text(text)
     assert cli.main(["check", str(tmp_path / "t.json")]) == 2
     assert "t.json is not a trace" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("wrong", [{"source": None}, {"info": []}, {"facts": [1]}, {"steps": [{"agent": "a"}]}])
+def test_a_trace_with_wrong_contents_is_refused(wrong, tmp_path, capsys):
+    good = {"source": "x", "facts": ["demo-pickup"], "steps": [{"agent": "a", "output": "x"}], "info": {}}
+    (tmp_path / "t.json").write_text(json.dumps(good | wrong))
+    assert cli.main(["check", str(tmp_path / "t.json")]) == 2
+    assert "t.json is not a trace" in capsys.readouterr().err
+
+
+def test_a_mistake_in_our_own_code_is_not_blamed_on_the_file(monkeypatch, tmp_path):
+    demo_trace().save(tmp_path / "t.json")
+    monkeypatch.setattr(cli, "judge", lambda *_: {}["oops"])
+    with pytest.raises(KeyError, match="oops"):
+        cli.main(["check", str(tmp_path / "t.json")])
 
 
 def test_a_trace_without_facts_does_not_pass(tmp_path, capsys):

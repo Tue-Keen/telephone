@@ -12,7 +12,7 @@ from typing import Any
 
 from telephone.blame import judge
 from telephone.facts import PACK
-from telephone.models import KEY_VARIABLE, ChatModel, ModelError
+from telephone.models import KEY_VARIABLE, ChatModel, ModelError, holds_secret_name
 from telephone.teams import DEMO_FACTS, ROW, TEAMS, demo_trace, run_team
 from telephone.types import Fact, Result, Status, Trace
 
@@ -138,11 +138,16 @@ def _show(results: list[Result], args: argparse.Namespace) -> int:
 def _judge_file(path: str) -> Result:
     try:
         trace = Trace.load(path)
-        if not trace.facts:  # Otherwise --fail-under would pass a trace that proves nothing
-            raise ValueError("The trace follows no facts.")
-        return judge(trace, KNOWN)
-    except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError, AttributeError):
+        texts = [trace.source, *trace.facts]
+        texts += [text for step in trace.steps for text in (step.agent, step.output, *step.received)]
+        if not all(isinstance(text, str) for text in texts) or not isinstance(trace.info, dict):
+            raise TypeError
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise ValueError(f"{path} is not a trace saved by telephone.") from None
+    if not trace.facts:  # Otherwise --fail-under would pass a trace that proves nothing
+        raise ValueError(f"{path}: The trace follows no facts.")
+    try:
+        return judge(trace, KNOWN)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from None
 
@@ -169,12 +174,14 @@ def _setting(text: str) -> tuple[str, Any]:
     name, sign, value = text.partition("=")
     if not (name and sign):
         raise argparse.ArgumentTypeError("write it as name=value")
-    if re.search(r"key|token$|secret|password", name, re.IGNORECASE):  # Settings are saved in the trace
-        raise argparse.ArgumentTypeError(f"settings are saved with the run, so put no key here, but in {KEY_VARIABLE}")
     try:
-        return name, json.loads(value)
+        value = json.loads(value)
     except ValueError:
-        return name, value
+        if value.lstrip().startswith(("{", "[")):  # As plain text, it could hide a key from the check below
+            raise argparse.ArgumentTypeError(f"the value of {name} is not valid JSON") from None
+    if holds_secret_name({name: value}):
+        raise argparse.ArgumentTypeError(f"settings are saved with the run, so put no key here, but in {KEY_VARIABLE}")
+    return name, value
 
 
 def _count(text: str) -> int:

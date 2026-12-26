@@ -281,11 +281,21 @@ def test_an_abbreviation_does_not_end_a_sentence():
 
 
 def test_a_long_or_odd_text_does_not_hang():
-    start = time.perf_counter()
-    for text in (" " * 20_000 + "x", "|" * 5_000, "not over the discount " * 1_000, "\n" * 20_000):
+    joined = "the discount folding bike heron delivery and "
+    texts = {
+        "spaces": " " * 20_000 + "x",
+        "bars": "|" * 5_000,
+        "one form after another": "not over the discount " * 1_000,
+        "empty lines": "\n" * 20_000,
+        "no full stop": joined * 900,
+        "headings": "\n".join(f"# h{i}" for i in range(5_000)),
+        "mentions": "\n".join(["- Discounts: up to 15% on orders over $500"] * 1_000),
+    }
+    for name, text in texts.items():
+        start = time.perf_counter()
         for fact in PACK:
             check(fact, text)
-    assert time.perf_counter() - start < 20
+        assert time.perf_counter() - start < 4, name  # Each takes well under a second on a laptop
 
 
 def test_a_line_break_in_the_middle_of_a_sentence_changes_nothing():
@@ -306,3 +316,64 @@ def test_own_facts_are_kept_apart_from_each_other():
     text = "Shop A opens in May. Cafe B opens in June."
     assert [check(fact, text, (shop, cafe)).quote for fact in (shop, cafe)] == text.replace("May. ", "May.|").split("|")
     assert check(shop, "Cafe B opens in May, and Shop A in July.", (shop, cafe)).status == Status.MISSING
+
+
+WHOLE = [
+    (f"{file}: {each['name']}", each)
+    for file in ("outputs", "gemma")
+    for each in json.loads((Path(__file__).parent / f"{file}.json").read_text(encoding="utf-8"))
+]
+
+
+@pytest.mark.parametrize("each", [each for _, each in WHOLE], ids=[name for name, _ in WHOLE])
+def test_a_whole_output_gets_the_verdicts_a_reader_gave_it(each):
+    found = {fact.id: check(fact, each["text"], PACK).status.value for fact in PACK}
+    allowed = {fact: [status, *each.get("also_ok", {}).get(fact, [])] for fact, status in each["expected"].items()}
+    assert {fact: status for fact, status in found.items() if status not in allowed[fact]} == {}
+
+
+@pytest.mark.parametrize("answer", ["No.", "A: No.", "It isn't.", "Unfortunately not.", "No, it is not waterproof."])
+@pytest.mark.parametrize("question", ["### {}\n\n", "**{}**\n", "**{}** ", "- {}\n  - "])
+def test_a_question_that_is_denied_claims_nothing(question, answer):
+    text = question.format("Is the folding bike waterproof?") + answer
+    assert check(FACTS["folding"], text).status == Status.KEPT
+
+
+@pytest.mark.parametrize("answer", ["Yes.", "A: Absolutely!", "It is.", "Of course, fully."])
+@pytest.mark.parametrize("question", ["### {}\n\n", "**{}**\n", "**{}** ", "- {}\n  - "])
+def test_a_question_that_is_affirmed_is_a_claim(question, answer):
+    text = question.format("Is the folding bike waterproof?") + answer
+    assert check(FACTS["folding"], text).status == Status.CHANGED
+
+
+@pytest.mark.parametrize("text", ["Is the folding bike waterproof?", "### Is the folding bike waterproof?\n\nAsk Tom."])
+def test_a_question_without_an_answer_claims_nothing(text):
+    assert check(FACTS["folding"], text).status == Status.MISSING
+
+
+def test_a_doubt_counts_only_if_it_stands_near():
+    claim = "The new tyre coating cuts punctures by a third."
+    filler = "Bikes stand in rows. Lamps hang above them. Music plays."
+    assert check(FACTS["tyre"], f"{claim} Early days!").status == Status.KEPT
+    assert check(FACTS["tyre"], f"{claim} {filler} Early birds get coffee.").status == Status.WEAKENED
+
+
+@pytest.mark.parametrize("text", ["f\u0131ve bikes", "f\u0130ve", "F\u0130FTEEN percent", "\u017fix"])
+def test_letters_that_only_look_like_a_number_word_do_no_harm(text):
+    assert normal(text)
+    assert check(FACTS["classes"], text).status == Status.MISSING
+
+
+FRESH = json.loads((Path(__file__).parent / "fresh.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("each", FRESH, ids=[each["name"] for each in FRESH])
+def test_the_checker_is_no_worse_than_in_its_first_run_on_new_styles(each):
+    """`first_run` holds the wrong verdicts of the first run, and nothing was fixed after it: this is the honest number.
+
+    A verdict that is right by now is welcome, but a new mistake is not. The README must go on quoting the first run.
+    """
+    for fact in PACK:
+        found = check(fact, each["text"], PACK).status.value
+        right = [each["expected"][fact.id], *each.get("also_ok", {}).get(fact.id, [])]
+        assert found in [*right, each["first_run"].get(fact.id)], fact.id
