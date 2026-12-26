@@ -55,7 +55,7 @@ class ChatModel:
     base_url: str = field(repr=False)
     model: str
     key: str | None = field(default=None, repr=False)  # Left out: taken from TELEPHONE_API_KEY
-    timeout: float = 300
+    timeout: float = 1800  # Seconds for one reply. A large model on a home PC can need many minutes.
     temperature: float | None = 0  # None leaves it out, for models that refuse the setting
     extra: dict[str, Any] | None = field(default=None, repr=False)  # More fields for the request, such as max_tokens
 
@@ -118,7 +118,9 @@ class ChatModel:
             except (OSError, HTTPException) as error:
                 reason = getattr(error, "reason", error)
                 if isinstance(reason, TimeoutError):
-                    raise self._error(f"{self.model} did not answer within {self.timeout:g} seconds.") from None
+                    raise self._error(
+                        f"{self.model} did not answer within {self.timeout:g} seconds. Allow more with --timeout."
+                    ) from None
                 raise self._error(f"No answer from {self._address} ({reason}). Is the server running?") from None
             except ValueError:
                 raise self._error(f"{self._address} did not answer in JSON. Is the address right?") from None

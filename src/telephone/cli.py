@@ -63,6 +63,9 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--team", choices=TEAMS, default=ROW.name)
     run.add_argument("--runs", type=_count, default=1, metavar="N", help="how often to repeat the test")
     run.add_argument(
+        "--timeout", type=_count, default=1800, metavar="SECONDS", help="how long to wait for one reply (1800)"
+    )
+    run.add_argument(
         "--temperature", type=float, default=0, metavar="T", help="0 repeats itself; 0.7 or so shows the spread"
     )
     run.add_argument(
@@ -94,7 +97,9 @@ def _demo(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    model = ChatModel(args.url, args.model, temperature=args.temperature, extra=dict(args.set) or None)
+    model = ChatModel(
+        args.url, args.model, timeout=args.timeout, temperature=args.temperature, extra=dict(args.set) or None
+    )
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
     results = []

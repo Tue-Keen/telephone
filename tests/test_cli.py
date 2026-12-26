@@ -159,4 +159,4 @@ def test_settings_reach_the_model(shown, monkeypatch):
     seen = {}
     monkeypatch.setattr(cli, "ChatModel", lambda url, name, **more: seen.update(more) or Script([briefing()] * 4))
     assert cli.main([*RUN, "--temperature", "0.7", "--set", "max_tokens=90", "--set", "reasoning_effort=none"]) == 0
-    assert seen == {"temperature": 0.7, "extra": {"max_tokens": 90, "reasoning_effort": "none"}}
+    assert seen == {"timeout": 1800, "temperature": 0.7, "extra": {"max_tokens": 90, "reasoning_effort": "none"}}
