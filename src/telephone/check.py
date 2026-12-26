@@ -161,7 +161,7 @@ def normal(text: str) -> str:
 # The pieces of a text -----------------------------------------------------------------------------------------
 
 _ABBREVIATION = re.compile(
-    rf"\b(?:max|min|incl|excl|approx|ca|no|vs|e\.g|i\.e|{'|'.join(m[:3] for m in _MONTHS)})\.$", re.I
+    rf"\b(?:max|min|incl|excl|approx|ca|no|vs|e\.g|i\.e|{'|'.join(m[:3] for m in _MONTHS if m != 'May')})\.$", re.I
 )
 _ITEM = re.compile(r"^(\s*)(?:[-*+•‣◦\u2013]|\d{1,2}[.)])\s+(?=\S)")
 _HEADING = re.compile(r"^\s*(#{1,6})\s+(.*?)\s*#*$")
@@ -320,8 +320,8 @@ class _Mention:
 _REACH = 2  # So many sentences without a topic of their own may still add to a fact
 
 
-def _mentions(fact: Fact, text: str) -> list[_Mention]:
-    others = [pattern for each in PACK if each.id != fact.id for pattern in each.topic]
+def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
+    others = [pattern for each in among if each.id != fact.id for pattern in each.topic]
 
     def topic(raw: str) -> bool | None:
         """True for this fact, False for another one, None if the words do not show it."""
@@ -368,10 +368,16 @@ def _mentions(fact: Fact, text: str) -> list[_Mention]:
     return found
 
 
-def check(fact: Fact, text: str) -> Finding:
-    """Find what the text says of the fact, and see what is left of it."""
+def check(fact: Fact, text: str, among: Iterable[Fact] | None = None) -> Finding:
+    """Find what the text says of the fact, and see what is left of it.
+
+    `among` are all the facts that the text may speak of, so that what it says of another one is not taken for this
+    one. Left out, it is the pack if the fact is from there.
+    """
+    if among is None:
+        among = PACK if fact in PACK else ()
     everything = (fact.core.name, *(part.name for part in fact.limits))
-    mentions = _mentions(fact, text)
+    mentions = _mentions(fact, text, among)
     if not mentions:
         return Finding(fact.id, Status.MISSING, everything)
     wrong = [m for m in mentions if _says(fact.wrong, m.claim)]

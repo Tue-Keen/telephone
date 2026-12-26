@@ -22,14 +22,14 @@ def judge(trace: Trace, facts: Iterable[Fact]) -> Result:
     findings: dict[tuple[int, str], Finding] = {}
     losses: list[Loss] = []
     for fact in planted:
-        now = {SOURCE: check(fact, trace.source)}
+        now = {SOURCE: check(fact, trace.source, planted)}
         if now[SOURCE].status != Status.KEPT:
             raise ValueError(f"The source itself does not fully say {fact.id!r}, so no agent can be judged on it.")
         for position, step in enumerate(trace.steps):
             if missing := [name for name in step.received if name not in now]:
                 raise ValueError(f"{step.agent} received text from {missing[0]!r}, which has not spoken yet.")
             before = min((now[name].status for name in step.received), key=lambda s: s.rank, default=Status.MISSING)
-            after = check(fact, step.output)
+            after = check(fact, step.output, planted)
             findings[position, fact.id] = now[step.agent] = after
             if after.status.rank > before.rank:
                 losses.append(Loss(fact.id, step.agent, before, after.status, after.lost, after.quote))

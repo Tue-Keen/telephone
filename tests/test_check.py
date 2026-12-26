@@ -298,3 +298,11 @@ def test_lines_without_a_full_stop_are_kept_apart():
     text = "Second shop in Halden\nBrakes squeak, probably due to a bad batch of pads"
     assert check(FACTS["halden"], text).status == Status.WEAKENED
     assert check(FACTS["squeak"], text).status == Status.KEPT
+
+
+def test_own_facts_are_kept_apart_from_each_other():
+    shop = Fact("a", "date", "Shop A opens in May.", (r"shop a",), Part("in May", (r"in May",)))
+    cafe = Fact("b", "date", "Cafe B opens in June.", (r"cafe b",), Part("in June", (r"in June",)))
+    text = "Shop A opens in May. Cafe B opens in June."
+    assert [check(fact, text, (shop, cafe)).quote for fact in (shop, cafe)] == text.replace("May. ", "May.|").split("|")
+    assert check(shop, "Cafe B opens in May, and Shop A in July.", (shop, cafe)).status == Status.MISSING

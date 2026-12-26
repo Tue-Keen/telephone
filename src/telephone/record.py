@@ -33,7 +33,7 @@ class Recorder:
         if not self.facts:
             raise ValueError("Give at least one fact to follow.")
         self.source = briefing(self.facts) if source is None else source
-        if unsaid := [fact.id for fact in self.facts if check(fact, self.source).status != Status.KEPT]:
+        if unsaid := [fact.id for fact in self.facts if check(fact, self.source, self.facts).status != Status.KEPT]:
             raise ValueError(f"The source does not fully say these facts: {', '.join(unsaid)}")
         date = datetime.now(UTC).isoformat(timespec="seconds")
         self.trace = Trace(self.source, tuple(fact.id for fact in self.facts), info={"date": date, **(info or {})})
