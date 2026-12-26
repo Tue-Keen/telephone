@@ -97,7 +97,9 @@ class ChatModel:
         if not text:
             raise self._error(f"{self.model} sent an empty reply (or only its reasoning).")
         text = re.sub("[\ud800-\udfff]", "\ufffd", text)  # Half an emoji, which some servers refuse in a prompt
-        return Reply(self._hide(text, SHORTEST_SECRET), seconds, tokens)
+        if self.key and len(self.key) >= SHORTEST_SECRET:  # Not parts of the address: "delivery" may be a fact
+            text = text.replace(self.key, "[key]")
+        return Reply(text, seconds, tokens)
 
     def _post(self, body: dict[str, Any]) -> tuple[Any, float]:
         request = Request(f"{self.base_url}/chat/completions", json.dumps(body).encode())
@@ -148,11 +150,10 @@ class ChatModel:
         """Hide first and cut then, or a key across the cut would be shown in part."""
         return self._hide(text)[:LONGEST_QUOTE]
 
-    def _hide(self, text: str, shortest: int = 1) -> str:
-        """Servers and models may repeat the key, or the part of the address that may be one."""
+    def _hide(self, text: str) -> str:
+        """Servers may repeat the key in an error, or the part of the address that may be one."""
         for secret in self._secrets:
-            if len(secret) >= shortest:
-                text = text.replace(secret, "[key]")
+            text = text.replace(secret, "[key]")
         return text
 
     def _hide_inside(self, value: Any) -> Any:

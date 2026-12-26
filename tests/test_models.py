@@ -126,13 +126,13 @@ def test_a_mistyped_address_is_not_repeated(address):
 
 
 def test_a_key_in_the_path_is_used_but_never_shown(server):
-    server.answers = [(404, f"Cannot POST /{KEY}/v1/chat/completions"), said(f"I am at {KEY}.")]
+    server.answers = [(404, f"Cannot POST /{KEY}/v1/chat/completions"), said("Hello")]
     address = server.url.replace("/v1", f"/api/{KEY}/v1")
     model = ChatModel(address, "tiny")
     with pytest.raises(ModelError) as error:
         model.complete("", "Hi")
     assert KEY not in str(error.value) + repr(model)
-    assert model.complete("", "Hi").text == "I am at [key]."
+    assert model.complete("", "Hi").text == "Hello"
     assert server.got[0][0] == f"/api/{KEY}/v1/chat/completions"
     assert model.settings["url"] == address.replace(KEY, "[key]")
 
@@ -164,6 +164,12 @@ def test_a_key_in_a_reply_is_hidden_but_a_dummy_key_garbles_nothing(server):
     server.answers = [said(f"My key is {KEY}."), said("There are none left.")]
     assert ChatModel(server.url, "tiny", key=KEY).complete("", "Hi").text == "My key is [key]."
     assert ChatModel(server.url, "tiny", key="none").complete("", "Hi").text == "There are none left."
+
+
+def test_a_word_of_the_address_is_not_taken_out_of_a_reply(server):
+    server.answers = [said("The delivery is free.")]
+    model = ChatModel(server.url.replace("/v1", "/delivery/v1"), "tiny")
+    assert model.complete("", "Hi").text == "The delivery is free."
 
 
 def test_settings_hold_no_key():
