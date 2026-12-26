@@ -15,6 +15,7 @@ keywords = ["agents", "multi-agent", "evals", "observability", "llm"]
 dependencies = []
 
 [project.optional-dependencies]
+langgraph = ["langgraph>=1.3"]
 dev = ["pytest>=8", "ruff>=0.14"]
 
 [project.scripts]
