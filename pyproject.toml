@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "telephone-test"
+version = "0.1.0"
+description = "Find out which AI agent in a team loses or waters down a fact"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Trevor Keene" }]
+keywords = ["agents", "multi-agent", "evals", "observability", "llm"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.14"]
+
+[project.scripts]
+telephone = "telephone.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Tue-Keen/telephone"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/telephone"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
