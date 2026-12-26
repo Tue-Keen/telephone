@@ -23,6 +23,14 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "classes": "weakened",
+   "giftcard": "missing"
+  },
+  "still_wrong": {
+   "classes": "weakened",
+   "giftcard": "missing"
   }
  },
  {
@@ -49,6 +57,14 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "discount": "weakened",
+   "hours": "weakened"
+  },
+  "still_wrong": {
+   "discount": "weakened",
+   "hours": "weakened"
   }
  },
  {
@@ -75,7 +91,9 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
-  }
+  },
+  "first_run": {},
+  "still_wrong": {}
  },
  {
   "name": "checklist with boxes",
@@ -101,6 +119,12 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "cargo": "weakened"
+  },
+  "still_wrong": {
+   "cargo": "weakened"
   }
  },
  {
@@ -135,7 +159,9 @@
    "tyre": [
     "changed"
    ]
-  }
+  },
+  "first_run": {},
+  "still_wrong": {}
  },
  {
   "name": "newsletter, caveats gone",
@@ -169,6 +195,8 @@
    "halden": [
     "changed"
    ]
-  }
+  },
+  "first_run": {},
+  "still_wrong": {}
  }
 ]
