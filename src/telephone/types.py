@@ -31,6 +31,7 @@ class Part:
 
     name: str  # In plain words, for the report: "only on orders over $500"
     patterns: tuple[str, ...]  # Regular expressions, matched without regard to case
+    other: tuple[str, ...] = ()  # If the part is not said, ANY of these means something else is said in its place
 
 
 @dataclass(frozen=True)
