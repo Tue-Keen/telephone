@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -76,7 +78,16 @@ class Trace:
     info: dict[str, Any] = field(default_factory=dict)  # Team, model and so on, for the report
 
     def save(self, path: str | Path) -> None:
-        Path(path).write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        """Write the whole file or none: a failure leaves what was there before."""
+        text = json.dumps(asdict(self), ensure_ascii=False, indent=2)
+        text = re.sub("[\ud800-\udfff]", "\ufffd", text)  # Half an emoji, which no file can hold
+        path = Path(path).resolve()  # A link stays a link
+        unfinished = path.with_name(f"{path.name}.{os.getpid()}.part")
+        try:
+            unfinished.write_text(text, encoding="utf-8")
+            unfinished.replace(path)
+        finally:
+            unfinished.unlink(missing_ok=True)
 
     @classmethod
     def load(cls, path: str | Path) -> Trace:

@@ -11,12 +11,21 @@ from dataclasses import dataclass, field
 from http.client import HTTPException
 from typing import Any, Protocol
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
 
 KEY_VARIABLE = "TELEPHONE_API_KEY"
 TRIES = 4
 LONGEST_WAIT = 30.0  # Seconds between two tries, whatever the server asks for
+LONGEST_QUOTE = 300  # Characters of a server's error that are shown
+SHORTEST_SECRET = 8  # A shorter "key" is a dummy such as "none". Hiding it in replies would garble their facts.
+SECRET_NAME = re.compile(
+    r"key|token$|(access|refresh|session)[-_]?token|secret|passw|pwd|credential|auth(?!ors?$)|bearer|cookie|header",
+    re.IGNORECASE,
+)
+ORDINARY_PATH = re.compile(
+    r"v\d+(alpha|beta)?\d*|api|openai|openapi|inference|compatible-mode|compat|engines|llm|paas|proxy|serving-endpoints"
+)  # Any other part of a path may be a key, so it is not shown
 
 
 class ModelError(RuntimeError):
@@ -43,27 +52,30 @@ class ChatModel:
     LM Studio listens on http://localhost:1234/v1 and Ollama on http://localhost:11434/v1.
     """
 
-    base_url: str
+    base_url: str = field(repr=False)
     model: str
     key: str | None = field(default=None, repr=False)  # Left out: taken from TELEPHONE_API_KEY
     timeout: float = 300
     temperature: float | None = 0  # None leaves it out, for models that refuse the setting
-    extra: dict[str, Any] | None = None  # More fields for the request, such as max_tokens
+    extra: dict[str, Any] | None = field(default=None, repr=False)  # More fields for the request, such as max_tokens
 
     def __post_init__(self) -> None:
-        url = urlsplit(self.base_url)
-        if "@" in url.netloc or url.query:
-            raise ValueError(f"Do not put a key or password in the address. Set {KEY_VARIABLE} instead.")
-        if url.scheme not in ("http", "https") or not url.netloc:
-            raise ValueError(f"{self.base_url!r} is not a full address, such as http://localhost:1234/v1")
-        self.base_url = self.base_url.rstrip("/")
+        self.base_url = self.base_url.strip().rstrip("/")
+        self._address, hidden = _split_address(self.base_url)
+        if holds_secret_name(self.extra):
+            raise ValueError(f"Settings are saved with the run, so put no key there, but in {KEY_VARIABLE}.")
         self.key = (self.key or os.environ.get(KEY_VARIABLE, "")).strip() or None
         if self.key and not re.fullmatch(r"[!-~]+", self.key):  # http.client would print the key in its error
             raise ValueError(f"The key in {KEY_VARIABLE} holds a space or a character that no key can have.")
+        secrets = [self.key, *hidden] if self.key else hidden
+        # As it is, and as it looks inside JSON or an address. The longest first, as one may hold another.
+        forms = {form for s in secrets for form in (s, json.dumps(s)[1:-1], quote(s, safe=""), unquote(s))}
+        self._secrets = sorted(forms, key=len, reverse=True)
 
     @property
     def settings(self) -> dict[str, Any]:
-        return {"url": self.base_url, "temperature": self.temperature, **(self.extra or {})}
+        """What is saved in the trace."""
+        return {"url": self._address, "temperature": self.temperature, **self._hide_inside(self.extra or {})}
 
     def complete(self, system: str, prompt: str) -> Reply:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
@@ -76,15 +88,16 @@ class ChatModel:
             text = without_thinking(choice["message"].get("content") or "")
             tokens = (data.get("usage") or {}).get("total_tokens")
         except (KeyError, IndexError, TypeError, AttributeError):
-            raise ModelError(self._hide(f"{self.base_url} sent no chat reply: {_message(data)}")) from None
+            raise self._error(f"{self._address} sent no chat reply: {self._quote(_message(data))}") from None
         if choice.get("finish_reason") == "length":
-            raise ModelError(
+            raise self._error(
                 f"The reply of {self.model} was cut off by the length limit. "
                 "Allow more tokens, or load the model with a larger context."
             )
         if not text:
-            raise ModelError(f"{self.model} sent an empty reply (or only its reasoning).")
-        return Reply(text, seconds, tokens)
+            raise self._error(f"{self.model} sent an empty reply (or only its reasoning).")
+        text = re.sub("[\ud800-\udfff]", "\ufffd", text)  # Half an emoji, which some servers refuse in a prompt
+        return Reply(self._hide(text, SHORTEST_SECRET), seconds, tokens)
 
     def _post(self, body: dict[str, Any]) -> tuple[Any, float]:
         request = Request(f"{self.base_url}/chat/completions", json.dumps(body).encode())
@@ -103,10 +116,10 @@ class ChatModel:
             except (OSError, HTTPException) as error:
                 reason = getattr(error, "reason", error)
                 if isinstance(reason, TimeoutError):
-                    raise ModelError(f"{self.model} did not answer within {self.timeout:g} seconds.") from None
-                raise ModelError(f"No answer from {self.base_url} ({reason}). Is the server running?") from None
+                    raise self._error(f"{self.model} did not answer within {self.timeout:g} seconds.") from None
+                raise self._error(f"No answer from {self._address} ({reason}). Is the server running?") from None
             except ValueError:
-                raise ModelError(f"{self.base_url} did not answer in JSON. Is the address right?") from None
+                raise self._error(f"{self._address} did not answer in JSON. Is the address right?") from None
         raise AssertionError("unreachable")
 
     def _explain(self, error: HTTPError) -> ModelError:
@@ -117,20 +130,37 @@ class ChatModel:
         try:
             said = _message(json.loads(raw))
         except ValueError:
-            said = raw[:300].strip()
+            said = raw.strip()
         if error.code in (400, 404) and re.search(r"model.*(not.?found|not exist)|model_not_found", raw, re.I | re.S):
-            text = f"The server does not have the model {self.model!r}. {self.base_url}/models lists what it has."
+            text = f"The server does not have the model {self.model!r}. {self._address}/models lists what it has."
         elif error.code == 404:
-            text = f"Nothing answers at {self.base_url}/chat/completions. The address usually ends in /v1."
+            text = f"Nothing answers at {self._address}/chat/completions. The address usually ends in /v1."
         elif error.code in (401, 403):
             text = f"The server refused access (HTTP {error.code}). Is {KEY_VARIABLE} set to the right key?"
         else:
             text = f"The server answered with HTTP {error.code}."
-        return ModelError(self._hide(f"{text} It said: {said}" if said else text))
+        return self._error(f"{text} It said: {self._quote(said)}" if said else text)
 
-    def _hide(self, text: str) -> str:
-        """Some servers repeat the key in their error."""
-        return text.replace(self.key, "[key]") if self.key else text
+    def _error(self, text: str) -> ModelError:
+        return ModelError(self._hide(text))
+
+    def _quote(self, text: str) -> str:
+        """Hide first and cut then, or a key across the cut would be shown in part."""
+        return self._hide(text)[:LONGEST_QUOTE]
+
+    def _hide(self, text: str, shortest: int = 1) -> str:
+        """Servers and models may repeat the key, or the part of the address that may be one."""
+        for secret in self._secrets:
+            if len(secret) >= shortest:
+                text = text.replace(secret, "[key]")
+        return text
+
+    def _hide_inside(self, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {name: self._hide_inside(item) for name, item in value.items()}
+        if isinstance(value, list | tuple):
+            return [self._hide_inside(item) for item in value]
+        return self._hide(value) if isinstance(value, str) else value
 
 
 class Script:
@@ -150,6 +180,31 @@ class Script:
             raise ModelError("The script has no more replies.") from None
 
 
+def holds_secret_name(value: Any) -> bool:
+    """Whether settings have a name, at any depth, under which people put a key."""
+    if isinstance(value, dict):
+        return any(SECRET_NAME.search(str(name)) or holds_secret_name(item) for name, item in value.items())
+    return isinstance(value, list | tuple) and any(holds_secret_name(item) for item in value)
+
+
+def _split_address(address: str) -> tuple[str, list[str]]:
+    """The address as it may be shown, and the parts of its path that may not. No error repeats the address."""
+    try:
+        url = urlsplit(address)
+        usable = url.scheme in ("http", "https") and re.fullmatch(r"[\w.:-]+", url.hostname or "", re.ASCII)
+        _ = url.port  # Fails if it is no number, as in http://name:password
+    except ValueError:
+        usable = False
+    if "@" in address or "?" in address or "#" in address:
+        raise ValueError(f"Do not put a key or password in the address. Set {KEY_VARIABLE} instead.")
+    if not usable or not re.fullmatch(r"[!-~]+", address):
+        raise ValueError("This is not a full address. Write it like http://localhost:1234/v1")
+    parts = [part for part in url.path.split("/") if part]
+    hidden = [part for part in parts if not ORDINARY_PATH.fullmatch(part)]
+    shown = ["[key]" if part in hidden else part for part in parts]
+    return "/".join([f"{url.scheme}://{url.netloc}", *shown]), hidden
+
+
 def without_thinking(text: str) -> str:
     """Drop reasoning that a model wrote into its reply. The opening or the closing tag may be missing."""
     text = re.sub(r"<think(ing)?>.*?</think(ing)?>", "", text, flags=re.I | re.S)
@@ -162,7 +217,7 @@ def _message(data: Any) -> str:
     error = data.get("error", data) if isinstance(data, dict) else data
     if isinstance(error, dict):
         error = error.get("message", error)
-    return str(error)[:300]
+    return str(error)
 
 
 def _wait(error: HTTPError, attempt: int) -> float:
