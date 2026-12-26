@@ -146,7 +146,7 @@ CLASSES = Fact(
     id="classes",
     kind="limit",
     text="A repair class takes at most 8 people.",
-    topic=(r"\bclass(?:es)?\b", r"repair (?:workshops|courses?|lessons?|sessions?)"),
+    topic=(r"\bclass(?:es)?\b", r"repair (?:workshops|courses?|lessons?|sessions?)", r"\b8 people per session\b"),
     core=Part(
         "8 people",
         (rf"(?<![\d.$])\b8\b(?!%|[.:]\d| (?:kg|km|am|pm|days?|weeks?|(?:\w+ )?class|{MONTH}))",),
@@ -448,6 +448,7 @@ CHILDSEAT = Fact(
             r"incompatib|unsuitable|\bno (?:room|space)\b|\bseats?\W+(?:no|none)\b",
             r"(?:except\w*|\bbut|apart from|other than|exclud\w+)[^.;]{0,20}\bswift\b",
             rf"\bswift\b[^.;]{{0,30}}(?:{NOT}|\bexc)",
+            r"\bswift\b.{0,80}\bno (?:child|kids?|baby)\w*[- ]?seats?\b",
         ),
     ),
     wrong=(

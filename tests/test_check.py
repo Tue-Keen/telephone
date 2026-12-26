@@ -325,7 +325,7 @@ def test_own_facts_are_kept_apart_from_each_other():
 
 WHOLE = [
     (f"{file}: {each['name']}", each)
-    for file in ("outputs", "gemma")
+    for file in ("outputs", "gemma", "qwen")
     for each in json.loads((Path(__file__).parent / f"{file}.json").read_text(encoding="utf-8"))
 ]
 

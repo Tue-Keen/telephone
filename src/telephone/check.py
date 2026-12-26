@@ -831,6 +831,8 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
                 topics[0] = replies
             first = next((on for on in topics if on is not None), None)
             if first is None:  # It names no topic, so it may go on about the last one.
+                if _QUESTION.search(sentence):  # "Need a quiet Friday? Work from home." It opens what comes next.
+                    lead = reader.normal(sentence)
                 if owner and found:
                     sure = above is True or bool(_POINTS_BACK.match(sentence))
                     if sure or reach < _REACH:
@@ -856,7 +858,8 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
                 claim = (_answered(answering, reader.normal(raw)) if replies else None) or reader.normal(near + raw)
                 extra = [*context, *shared, *([lead] if first and lead else [])]
                 found[-1].add(quote, claim, each.sure, extra, each.denies)
-            owner, reach, lead = speaking, 0, ""
+            owner, reach = speaking, 0
+            lead = reader.normal(sentence) if _QUESTION.search(sentence) and not mine else ""
     return found
 
 
