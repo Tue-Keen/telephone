@@ -1,3 +1,4 @@
+import html
 import json
 import re
 from html.parser import HTMLParser
@@ -6,7 +7,8 @@ import pytest
 from test_scores import BAD, FACTS, GOOD, WEAK, chain, run
 
 from telephone import Fact, Part, Step, Trace, judge
-from telephone.report import render
+from telephone.report import _percent, render
+from telephone.scores import Tally
 
 FORMATS = ("text", "markdown", "html", "json")
 NASTY = (
@@ -18,7 +20,7 @@ NASTY = (
 @pytest.mark.parametrize("format", FORMATS)
 def test_one_run_says_who_lost_what_and_how(format):
     page = render([chain(GOOD, BAD, BAD)], FACTS, format)
-    assert "The Summarizer lost facts: 2 of the 2 facts it was given in full" in page
+    assert "0 of 2 facts arrived whole. The Summarizer lost 2 of the 2 facts it was given in full" in page
     assert "Trio" in page and "m1" in page
     assert "The fee is at most 9 euros." in page and "The fee is 9 euros." in page
     assert "at most" in page
@@ -65,21 +67,21 @@ def test_runs_on_different_facts_are_not_compared_silently():
 
 def test_the_headline_names_a_tie_and_does_not_praise_too_much():
     tie = render([chain(WEAK, "The door is blue.")], FACTS, "text")
-    assert "The Reader and the Summarizer lost the most: 1 fact each" in tie
+    assert "0 of 2 facts arrived whole. The Reader and the Summarizer lost 1 fact each" in tie
     assert "Every fact arrived whole: 2 of 2" in render([chain(GOOD)], FACTS, "text")
     cut_off = render([run(Step("a", GOOD), Step("b", "Hello.", ()))], FACTS, "text")
-    assert "but only 0 of 2 arrived whole" in cut_off
+    assert "0 of 2 facts arrived whole. No agent can be named" in " ".join(cut_off.split())
 
 
 def test_turns_are_told_apart_and_a_repaired_loss_is_explained():
-    page = render([run(Step("lead", "Please start."), Step("lead", GOOD))], FACTS, "text")
+    page = render([run(Step("lead", WEAK), Step("lead", GOOD))], FACTS, "text")
     assert "lead (turn 1)" in page and "lead (turn 2)" in page
-    assert "Only that later turn is counted" in " ".join(page.split())
+    assert "another text on the way had it" in page and "lead (turn 1): price (weakened)." in page
 
 
 def test_a_loss_that_was_already_a_loss_says_so():
     page = render([chain(WEAK, BAD)], FACTS, "text")
-    assert "The Reader and the Summarizer lost the most" in page
+    assert "The Reader and the Summarizer lost 1 fact each" in page
     page = " ".join(render([chain(WEAK, "The door is red.")], FACTS, "text").split())
     assert "already weakened when it reached summarizer" in page
 
@@ -152,3 +154,96 @@ def test_wrong_use_is_refused():
         render([chain(GOOD)], FACTS, "pdf")
     with pytest.raises(ValueError, match="no results"):
         render([], FACTS, "text")
+
+
+RED, FEE = GOOD.split("\n")
+
+
+def flat(page):
+    return " ".join(page.split())
+
+
+def side_by_side(last):
+    return run(Step("ann", RED), Step("bob", FEE), Step("writer", last, ("ann", "bob")))
+
+
+@pytest.mark.parametrize("format", FORMATS)
+def test_nobody_is_named_when_agents_share_the_work_and_all_arrives(format):
+    page = flat(render([side_by_side(GOOD)], FACTS, format))
+    assert "very fact arrived whole: 2 of 2" in page and "lost the most" not in page and "Ann lost" not in page
+    if format != "json":
+        assert "another text on the way had it" in page
+        assert "ann: price (missing)." in page and "bob: colour (missing)." in page
+        assert "Planted" not in page
+
+
+def test_only_the_agent_that_really_lost_it_is_named_when_others_shared_the_work():
+    page = flat(render([side_by_side("The fee is 9 euros.")], FACTS, "text"))
+    assert page.startswith("0 of 2 facts arrived whole. The Writer lost 2 of the 2 facts it was given in full")
+    assert page.count("Planted:") == 2
+
+
+FINE = "This reads well, publish it."
+
+
+@pytest.mark.parametrize("format", FORMATS[:3])
+def test_a_text_that_only_comments_gets_one_line(format):
+    page = html.unescape(flat(render([chain(GOOD, FINE)], FACTS, format)))
+    assert "0 of 2 facts arrived whole. The Summarizer's text mentions none of the facts" in page
+    assert "leave it out with skip=" in page and "2 missing" in page
+    assert "Planted" not in page and "lost 2" not in page
+
+
+def test_a_comment_in_some_runs_is_counted_and_explained():
+    page = flat(render([chain(GOOD, FINE), chain(GOOD, GOOD), chain(WEAK, WEAK)], FACTS, "text"))
+    assert "Over 3 runs, 3 of 6 facts arrived whole. The Summarizer lost the most: 2 of the 5 facts" in page
+    assert "The Summarizer's text mentions none of the facts in 1 of 3 runs. If it only comments" in page
+
+
+def test_one_dropped_fact_of_one_is_still_shown():
+    result = judge(Trace("The door is red.", ("colour",), [Step("a", "Hello.")]), [FACTS[0]])
+    assert "Planted:  The door is red." in render([result], [FACTS[0]], "text")
+
+
+def test_turns_named_by_the_adapters_are_one_agent():
+    result = run(Step("lead", GOOD), Step("reader", GOOD, ("lead",)), Step("lead (2)", WEAK, ("reader",)))
+    page = render([result], FACTS, "text")
+    assert "The Lead lost 1 of the 2 facts it was given in full" in page
+    assert "lead (turn 1)" in page and "lead (turn 2) weakened" in page and "lead (2)" not in page
+
+
+@pytest.mark.parametrize(
+    ("kept", "total", "shown"),
+    [(259, 260, "over 99%"), (1, 260, "under 1%"), (260, 260, "100%"), (0, 260, "0%"), (1, 2, "50%"), (99, 100, "99%")],
+)
+def test_a_percentage_never_hides_a_loss_or_a_success(kept, total, shown):
+    assert _percent(Tally(kept=kept, missing=total - kept)) == shown
+
+
+def test_markdown_notifies_nobody_on_github():
+    steps = Step("@octocat", "The fee is 9 euros, ask @octocat or a@b.example, see #12.")
+    for runs in (1, 2):
+        page = render([run(steps, team="@octo-org/team", model="@m")] * runs, FACTS, "markdown")
+        assert "&#8203;octocat" in page
+        assert not re.search(r"@(?!&#8203;)|(?<!&)#(?=\d)", page)
+
+
+def test_only_the_worst_agent_is_said_to_have_lost_the_most():
+    page = render([chain(GOOD, GOOD, GOOD), chain(WEAK, FINE), chain(GOOD, BAD)], FACTS, "text")
+    headline = page.split("\n\n")[0]
+    assert "The Summarizer lost the most: 3 of the 5 facts" in flat(headline) and "Reader" not in headline
+
+
+def test_quotes_cannot_leave_an_html_attribute():
+    name = """x" onclick="y' z"""
+    tags = Tags()
+    tags.feed(render([run(Step(name, WEAK))], FACTS, "html"))
+    cells = [attrs for tag, attrs in tags.seen if tag == "td"]
+    assert {"data-of", "role"} == {key for attrs in cells for key in attrs}
+    assert name in {attrs["data-of"] for attrs in cells}
+
+
+def test_a_fact_that_comes_back_in_a_plain_row_hints_at_a_misreading():
+    page = flat(render([chain(GOOD, WEAK, GOOD)], FACTS, "text"))
+    assert page.startswith("Every fact arrived whole: 2 of 2")
+    assert "summarizer: price (weakened)." in page and "probably misread one of the two" in page

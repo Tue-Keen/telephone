@@ -1,7 +1,7 @@
 import pytest
 
 from telephone import SOURCE, Fact, Part, Status, Step, Trace, judge
-from telephone.scores import Tally, counted_turns, given, score
+from telephone.scores import Tally, agent_names, counted_turns, culprits, given, score
 
 COLOUR = Fact("colour", "number", "The door is red.", ("door",), Part("red", ("red",)), (), ("blue",))
 PRICE = Fact(
@@ -109,3 +109,47 @@ def test_teams_models_and_scripted_runs_are_not_mixed():
 def test_a_fact_that_was_not_given_is_named():
     with pytest.raises(ValueError, match="price"):
         score([chain(GOOD)], [COLOUR])
+
+
+def test_what_another_agent_carried_is_not_blamed():
+    red, fee = GOOD.split("\n")
+    result = run(Step("a", red), Step("b", fee), Step("c", red, ("a", "b")))
+    assert culprits(result) == {(2, "price")}
+    (group,) = score([result], FACTS)
+    agents = by_name(group.agents)
+    assert [(agents[n].blamed, agents[n].carried) for n in "abc"] == [(0, 1), (0, 1), (1, 0)]
+    assert [fact.first_lost for fact in group.facts] == [{}, {"c": 1}]
+
+
+def test_agents_that_both_dropped_a_fact_share_the_blame():
+    result = run(Step("a", WEAK), Step("b", WEAK), Step("c", WEAK, ("a", "b")))
+    assert culprits(result) == {(0, "price"), (1, "price")}
+
+
+def test_a_first_turn_that_did_the_harm_is_counted_even_if_a_later_one_is_right():
+    steps = Step("lead", "Please start."), Step("lead (2)", GOOD), Step("writer", "Hello.", ("lead",))
+    result = run(*steps)
+    assert counted_turns(result)["lead", "price"] == 0
+    (group,) = score([result], FACTS)
+    assert by_name(group.agents)["lead"].blamed == 2
+
+
+def test_only_a_second_turn_of_a_known_agent_is_folded_into_it():
+    def names(*agents):
+        return agent_names(Trace("", (), [Step(agent, "") for agent in agents]))
+
+    assert names("lead", "reader", "lead (2)", "lead (3)") == ["lead", "reader", "lead", "lead"]
+    assert names("worker (1)", "worker (2)") == ["worker (1)", "worker (2)"]
+    assert names("lead", "lead (old)", "lead (0)") == ["lead", "lead (old)", "lead (0)"]
+
+
+def test_the_lowest_and_highest_run_are_ranked_by_share():
+    small = judge(Trace("The door is red.", ("colour",), [Step("a", "The door is red.")], {"model": "m"}), FACTS)
+    big = judge(Trace(GOOD, ("colour", "price"), [Step("a", WEAK)], {"model": "m"}), FACTS)
+    more = Fact("bell", "number", "The bell rings 3 times.", ("bell",), Part("3 times", ("3",)))
+    facts = (*FACTS, more)
+    source = f"{GOOD}\n{more.text}"
+    most = judge(Trace(source, ("colour", "price", "bell"), [Step("a", f"{WEAK}\n{more.text}")], {"model": "m"}), facts)
+    (group,) = score([small, big, most], facts)
+    assert group.arrived.highest == Tally(kept=1)  # 1 of 1, though another run kept 2 of 3
+    assert group.arrived.lowest == Tally(kept=1, weakened=1)
