@@ -43,6 +43,10 @@ HOW_IT_WORKS = (
 )
 WHAT_COUNTS = "Only facts that the agent was given in full are counted. It is not judged on the others."
 ONLY_COMMENTS = "If it only comments, leave it out with skip= in the adapter, or do not record it."
+MADE_UP_FOR = (
+    "The headline holds these against nobody. If the other text was written later and from this one alone, the rules "
+    "have probably misread one of the two."
+)
 LONGEST_QUOTE = 600
 
 
@@ -250,7 +254,7 @@ def _what_was_lost(losses: list[Lost]) -> list[Block]:
         if lost.carried and not lost.silent:
             carried.setdefault(lost.turn, []).append(f"{lost.fact} ({lost.after})")
     if carried:
-        blocks.append(Heading("Left out or weakened, but another agent or turn carried it"))
+        blocks += [Heading("Not in full here, but another text on the way had it"), Note(MADE_UP_FOR)]
         blocks += [Note(f"{turn}: {', '.join(facts)}.") for turn, facts in carried.items()]
     return blocks
 
@@ -312,10 +316,8 @@ def _tallies(name: str, scores: tuple[Score, ...], spread: bool) -> list[Block]:
         )
         for s in scores
     )
-    table = Table((*head, *(("Carried elsewhere",) * carried), *(("Lowest run", "Highest run") * spread)), rows)
-    meaning = (
-        "Carried elsewhere: not kept in full here, but another agent or turn passed the fact on, so no harm came of it."
-    )
+    table = Table((*head, *(("Made up for",) * carried), *(("Lowest run", "Highest run") * spread)), rows)
+    meaning = "Made up for: not in full in this agent's text, but another text on the way had the fact in full."
     return [table, *([Note(meaning)] * carried)]
 
 

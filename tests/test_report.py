@@ -76,7 +76,7 @@ def test_the_headline_names_a_tie_and_does_not_praise_too_much():
 def test_turns_are_told_apart_and_a_repaired_loss_is_explained():
     page = render([run(Step("lead", WEAK), Step("lead", GOOD))], FACTS, "text")
     assert "lead (turn 1)" in page and "lead (turn 2)" in page
-    assert "another agent or turn carried it" in page and "lead (turn 1): price (weakened)." in page
+    assert "another text on the way had it" in page and "lead (turn 1): price (weakened)." in page
 
 
 def test_a_loss_that_was_already_a_loss_says_so():
@@ -172,7 +172,7 @@ def test_nobody_is_named_when_agents_share_the_work_and_all_arrives(format):
     page = flat(render([side_by_side(GOOD)], FACTS, format))
     assert "very fact arrived whole: 2 of 2" in page and "lost the most" not in page and "Ann lost" not in page
     if format != "json":
-        assert "another agent or turn carried it" in page
+        assert "another text on the way had it" in page
         assert "ann: price (missing)." in page and "bob: colour (missing)." in page
         assert "Planted" not in page
 
@@ -241,3 +241,9 @@ def test_quotes_cannot_leave_an_html_attribute():
     cells = [attrs for tag, attrs in tags.seen if tag == "td"]
     assert {"data-of", "role"} == {key for attrs in cells for key in attrs}
     assert name in {attrs["data-of"] for attrs in cells}
+
+
+def test_a_fact_that_comes_back_in_a_plain_row_hints_at_a_misreading():
+    page = flat(render([chain(GOOD, WEAK, GOOD)], FACTS, "text"))
+    assert page.startswith("Every fact arrived whole: 2 of 2")
+    assert "summarizer: price (weakened)." in page and "probably misread one of the two" in page
