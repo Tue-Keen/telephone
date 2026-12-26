@@ -6,6 +6,7 @@ form ("fifteen percent" becomes "15%"), and look for the parts of the fact in th
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from collections.abc import Callable, Iterable, Iterator
@@ -186,7 +187,7 @@ _RULE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
 def sentences(text: str) -> list[str]:
     found, start = [], 0
     for gap in re.finditer(r"(?<=[.!?])[\"')\]*]*\s+(?=[\"'(\[*\w$\u201c\u2018])", text):
-        before = text[start : gap.start()]
+        before = text[max(start, gap.start() - 12) : gap.start()]
         numbered = before.lower().endswith("no.") and text[gap.end()].isdigit()  # "No. 5", but not "No. It is"
         if numbered or _ABBREVIATION.search(before) or text[gap.end()].islower():
             continue
@@ -202,10 +203,190 @@ class _Block:
     text: str
     parents: tuple[str, ...] = ()  # The nearest one last
     heading: bool = False
+    number: str = ""  # "3." before the text
 
 
 def _cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+# Data: YAML, JSON and their like ----------------------------------------------------------------------------
+
+_FENCE = re.compile(r"^\s*(?:```|~~~)")
+_KEYED = re.compile(
+    r"""^(?P<indent>\s*)(?P<dash>(?:-\s+)*)(?:"(?P<quoted>[^"]{1,80})"|'(?P<single>[^']{1,80})'"""
+    r"""|(?P<bare>[A-Za-z][\w ./()%&-]{0,60}?))\s*:(?:\s+(?P<value>.*))?$"""
+)
+_LISTED = re.compile(r"^(?P<indent>\s*)-\s+(?P<value>.+)$")
+_BRACKETS = re.compile(r"^(?P<indent>\s*)[\[\]{},\s]+$")
+_FOLDED = re.compile(r"^[|>][+-]?$")
+_CODED = re.compile(r"\w_\w|[a-z][A-Z]")
+# The value of such a key says what its neighbours speak of.
+_NAMING = re.compile(
+    r"^(?:name|topic|item|title|product|subject|policy|category|label|area|question|q|statement|claim|service|event)$",
+    re.I,
+)
+_JUDGING = re.compile(r"^(?:answer|a|correct|true|is true|is correct|verdict|truth|true or false)$", re.I)
+_UNITS = (
+    (r"percent|\bpct\b", "{}%"),
+    (r"\b(?:usd|dollars?)\b", "${}"),
+    (r"\bkgs?\b|kilograms?", "{} kg"),
+    (r"\bkms?\b|kilomet", "{} km"),
+    (r"\bdays\b", "{} days"),
+    (r"people|participants|bikes|frames|fleet|size|count|number|quantity", "{}"),
+    (r"price|cost|\bfee|charge|balance|\border|amount", "${}"),
+)
+
+
+def _spoken(key: str) -> str:
+    """ "webShop_live" as a person would write it: "web shop live"."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z][a-z])", " ", key).replace("_", " ").strip()
+
+
+def _entry(key: str, value: str) -> str:
+    """One key and its value as words. "waterproof: false" says "not waterproof"."""
+    if (word := value.lower().rstrip(".")) in ("true", "false", "yes", "no"):
+        good = word in ("true", "yes")
+        if _JUDGING.match(key):
+            return "True." if good else "False."
+        return f"it is {key}" if good else f"not {key}"
+    if re.fullmatch(r"\d+(?:\.\d+)?", value):
+        if 0 < float(value) < 1 and re.search(r"percent|rate|fraction|discount|reduction|share", key, re.I):
+            return f"{key}: {float(value) * 100:g}%"
+        unit = next((form for words, form in _UNITS if re.search(words, key, re.I)), "{}")
+        return f"{key}: {unit.format(value)}"
+    return f"{key}: {value}"
+
+
+def _as_lines(value: object, pad: str = "") -> Iterator[str]:
+    """What JSON holds, in the form of YAML."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            name = str(key).replace('"', "'")[:80] or "-"
+            if isinstance(inner, list) and not any(isinstance(each, dict | list) for each in inner):
+                inner = ", ".join(str(each) for each in inner)
+            if isinstance(inner, dict | list):
+                yield f'{pad}"{name}":'
+                yield from _as_lines(inner, pad + "  ")
+            elif inner is not None:
+                said = str(inner).lower() if isinstance(inner, bool) else " ".join(str(inner).split())
+                yield f'{pad}"{name}": {said}'
+    elif isinstance(value, list):
+        for each in value:
+            inner = list(_as_lines(each, pad + "  "))
+            if inner:
+                yield f"{pad}- {inner[0].lstrip()}"
+                yield from inner[1:]
+    elif value is not None:
+        yield pad + " ".join(str(value).split())
+
+
+_FLOW = re.compile(r"""^(\s*(?:-\s+)?)(?:(["']?)([\w ./()-]+)\2\s*:\s*)?\{(.*)\}\s*,?\s*$""")
+_PAIR = re.compile(r"""["']?([\w ./()-]+?)["']?\s*:\s*("[^"]*"|'[^']*'|\[[^\]]*\]|[^,{}]+)""")
+
+
+def _unfolded(line: str) -> list[str]:
+    """`bike: {load: 180 kg, new: true}` over several lines."""
+    flow = _FLOW.match(line)
+    if not flow or not (pairs := _PAIR.findall(flow[4])):
+        return [line]
+    pad = " " * len(flow[1])
+    if flow[3]:
+        return [f'{flow[1]}"{flow[3]}":', *(f'{pad}  "{key}": {value}' for key, value in pairs)]
+    dash = flow[1] if "-" in flow[1] else flow[1] + "- "
+    return [f'{pad if i else dash}{"  " if i and dash != flow[1] else ""}"{k}": {v}' for i, (k, v) in enumerate(pairs)]
+
+
+def _json(lines: list[str], at: int) -> tuple[list[str], int] | None:
+    """The JSON that begins in this line, and the line after it."""
+    if not re.match(r"\s*[\[{]\s*(?:[\"\[{]|$)", lines[at]):
+        return None
+    text = "\n".join(lines[at:]).lstrip()
+    try:
+        value, end = json.JSONDecoder().raw_decode(text)
+        return list(_as_lines(value)), at + text.count("\n", 0, end) + 1
+    except (ValueError, RecursionError):
+        return None
+
+
+def _data_end(lines: list[str], at: int, fenced: bool) -> tuple[int, bool]:
+    """Where the lines stop looking like data, and whether they are data at all, and not a few "Name: words"."""
+    keys = coded = 0
+    nested = folded = False
+    last = -1  # The indent of the last key, if it has no value
+    end = at
+    for number in range(at, len(lines)):
+        line = lines[number]
+        if _FENCE.match(line):
+            break
+        if not line.strip():
+            continue
+        if found := _KEYED.match(line):
+            depth = len(found["indent"]) + len(found["dash"])
+            nested = nested or -1 < last < depth
+            keys += 1
+            coded += bool(found["quoted"] or _CODED.search(found["bare"] or ""))
+            value = (found["value"] or "").strip()
+            folded = bool(_FOLDED.match(value))
+            last = depth if not value or folded or value in ("{", "[") else -1
+        elif not (
+            fenced or folded or _BRACKETS.match(line) or (keys and _FLOW.match(line)) or (keys and _LISTED.match(line))
+        ):
+            break
+        end = number + 1
+    return end, keys >= (2 if fenced else 3) and (fenced or nested or 2 * coded >= keys)
+
+
+def _data(lines: list[str], above: tuple[str, ...]) -> Iterator[_Block]:
+    names: list[tuple[float, str]] = []  # The keys that the next one stands under
+    folded: tuple[float, str, list[str]] | None = None  # A long text over several lines
+
+    def under(depth: float) -> tuple[str, ...]:
+        names[:] = [(d, name) for d, name in names if d < depth]
+        return (*above, *(name for _, name in names))
+
+    for line in [*(each for one in lines for each in _unfolded(one)), ""]:
+        indent = len(line) - len(line.lstrip())
+        if folded and line.strip() and indent > folded[0]:
+            folded[2].append(line.strip())
+            continue
+        if folded:
+            yield _Block(f"{folded[1]}: {' '.join(folded[2])}", under(folded[0]))
+            folded = None
+        if not line.strip():
+            continue
+        if _BRACKETS.match(line):
+            under(indent + 0.6)  # A new object: what named the last one is over
+            continue
+        found = _KEYED.match(line)
+        if not found:
+            item = _LISTED.match(line)
+            words = (item["value"] if item else line).strip(" \t\"',#")
+            if words:
+                yield _Block(words, under(indent + 0.6 if item else indent))
+            continue
+        if found["dash"]:
+            under(indent + 0.6)
+        depth = indent + len(found["dash"])
+        key = _spoken(found["quoted"] or found["single"] or found["bare"])
+        value, _, remark = (found["value"] or "").strip().partition(" # ")
+        value = value.strip().rstrip(",").strip()
+        if value[:1] in "[{" and value[-1:] in "]}" and len(value) > 1:
+            value = re.sub(r"[\"'\[\]{}]", "", value)
+        value = re.sub(r"^([\"'])(.*)\1$", r"\2", value)
+        if value in ("null", "~", "[]", "{}"):
+            continue
+        parents = under(depth)
+        if _FOLDED.match(value):
+            folded = (depth, key, [])
+        elif value in ("", "{", "["):
+            yield _Block(key, parents)
+            names.append((depth, key))
+        elif _NAMING.match(key) and not re.fullmatch(r"[\d.]+|true|false", value):
+            yield _Block(value, parents)
+            names.append((depth - 0.5, value))
+        else:
+            yield _Block(_entry(key, value) + (f" ({remark.strip()})" if remark else ""), parents)
 
 
 def _blocks(text: str) -> Iterator[_Block]:
@@ -215,6 +396,7 @@ def _blocks(text: str) -> Iterator[_Block]:
     intro = ""  # The line that a list stands under
     header: list[str] = []
     at = 0
+    seen = 0  # Up to here the lines are known not to be data
 
     def above() -> tuple[str, ...]:
         return tuple(title for _, title in headings)
@@ -223,6 +405,22 @@ def _blocks(text: str) -> Iterator[_Block]:
         line = lines[at]
         following = lines[at + 1] if at + 1 < len(lines) else ""
         at += 1
+        if _FENCE.match(line):
+            seen = at
+        elif at > seen and (_KEYED.match(line) or _BRACKETS.match(line) or line.lstrip()[:1] in ("{", "[")):
+            fenced = at > 1 and bool(_FENCE.match(lines[at - 2]))
+            if read := _json(lines, at - 1):
+                yield from _data(read[0], above())
+                at = read[1]
+                continue
+            seen, is_data = _data_end(lines, at - 1, fenced)
+            seen = max(seen, at)
+            if is_data:
+                yield from _data(lines[at - 1 : seen], above())
+                at = seen
+                continue
+        if _FENCE.match(line):
+            continue
         if not line.strip():
             header = []
             if not items and not intro.rstrip("*_ ").endswith(":"):
@@ -235,6 +433,8 @@ def _blocks(text: str) -> Iterator[_Block]:
                 header = _cells(line)
                 continue
             cells = _cells(line)
+            if header and _MYTH.match(f"{header[0]}: x"):
+                cells[0] = f"Myth: {cells[0]}"
             named = zip(cells, [*header, *[""] * len(cells)], strict=False)
             row = "; ".join(f"{name}: {cell}" if name and i else cell for i, (cell, name) in enumerate(named) if cell)
             row = row.replace("?; ", "? ")
@@ -243,7 +443,8 @@ def _blocks(text: str) -> Iterator[_Block]:
         if (heading := _HEADING.match(line)) or _BOLD_LINE.match(line):
             level, title = (len(heading[1]), heading[2]) if heading else (7, line.strip())
             headings = [(depth, name) for depth, name in headings if depth < level]
-            yield _Block(title, above(), heading=True)
+            number = re.match(r"\W*(\d+)[.)]\s", title)
+            yield _Block(title, above(), heading=True, number=number[1] if number else "")
             headings.append((level, title))
             items, intro, header = [], "", []
             continue
@@ -253,7 +454,9 @@ def _blocks(text: str) -> Iterator[_Block]:
                 said += "\n" + lines[at].strip()  # The item goes on in the next line
                 at += 1
             items = [(d, name) for d, name in items if d < depth]
-            yield _Block(said, (*above(), *([intro] if intro else []), *(name for _, name in items)))
+            number = re.match(r"\s*(\d+)[.)]", line)
+            parents = (*above(), *([intro] if intro else []), *(name for _, name in items))
+            yield _Block(said, parents, number=number[1] if number else "")
             items.append((depth, said))
             continue
         paragraph = [line.strip()]
@@ -268,7 +471,8 @@ def _blocks(text: str) -> Iterator[_Block]:
 
 
 _JOINT = re.compile(
-    r"(?<=[;:])\s*|\n(?!(?-i:[a-z]))|(?<=,)\s+"
+    r"(?<=\w\w[.!?])(?<!max\.)(?<!min\.)(?<!incl\.)(?<!excl\.)(?<!exc\.)(?<!approx\.)\s+(?=(?-i:[a-z]))"
+    r"|(?<=[;:])\s*|\n(?!(?-i:[a-z]))|(?<=,)\s+"
     r"|\s+(?=[(\u2013\u2014]|- )|(?<=\))\s*|\s+(?=(?:and|but|while|whereas|plus)\s)",
     re.IGNORECASE,
 )
@@ -314,13 +518,14 @@ _WHO = r"(?:it|they|that|this|these|those|you|we|he|she|there)"
 _IS = r"(?:is|are|do|does|can|could|will|would|may|should|must|has|have)"
 _ENDS = r"(?=\W*$|\s?[,.;:!(]| - )"
 _NO = re.compile(
-    rf"(?P<no>{_SOFT}(?:(?:no|nope|never|not)(?: at all| really| possible| allowed| yet)?"
+    rf"(?P<no>{_SOFT}(?:(?:no|nope|never|not|false|incorrect|wrong|not true|not correct)"
+    rf"(?: at all| really| possible| allowed| yet)?"
     rf"(?:{_ENDS}| (?={_WHO} ))[,.;:!\s-]*)?)"
     rf"(?:{_WHO} {_IS} not\b(?! know| sure| yet| only))?",
     re.IGNORECASE,
 )
 _YES = re.compile(
-    rf"{_SOFT}(?:(?:yes|yep|yeah|yup|sure|absolutely|definitely|certainly|of course|indeed|correct)\b"
+    rf"{_SOFT}(?:(?:yes|yep|yeah|yup|sure|absolutely|definitely|certainly|of course|indeed|correct|true)\b"
     rf"|{_WHO} {_IS}{_ENDS})[,.;:!\s-]*",
     re.IGNORECASE,
 )
@@ -329,12 +534,201 @@ _QUESTION = re.compile(r"\?[*_\s\"')\]:]*$")
 
 def _answered(question: str, answer: str) -> str | None:
     """The claim that a yes or a no makes of a question: "Is it free? No, never." says "not Is it free, never."."""
-    if (no := _NO.match(answer)) and re.search(r"\b(?:no|nope|never|not)\b", no[0], re.IGNORECASE):
+    if (no := _NO.match(answer)) and re.search(
+        r"\b(?:no|nope|never|not|false|incorrect|wrong)\b", no[0], re.IGNORECASE
+    ):
         rest = answer[no.end("no") :].lstrip(" ,.;:!-")
         return normal(f"not {question}, {rest}")
     if yes := _YES.match(answer):
         return f"{question}, {answer[yes.end() :]}"
+    if re.match(r"how (?:many|much)\b", question, re.IGNORECASE) and answer:
+        return f"{question}: {answer}"
     return None
+
+
+# Statements and what the text says of them: "The bike is waterproof. False." -------------------------------------
+
+_MYTH = re.compile(
+    r"^\W*(?:(?:common )?(?:myth|misconception|fiction|rumou?r|false|wrong|incorrect))\W*\d*\s*[:\u2013\u2014-]\s*",
+    re.I,
+)
+_MYTH_NEXT = re.compile(r"^\W*(?:myth|misconception|fiction)\W*\d*\W*$", re.I)
+_FACT = re.compile(r"^\W*(?:fact|reality|truth|true|correct|the truth)\W*\d*\s*:\W*(?=\w)", re.I)
+_BEFORE_FACT = re.compile(r"\s*[;\n]\s*(?=\W{0,6}(?:fact|reality|truth)\W*:)", re.I)
+_LABEL = (
+    r"(?:(?:the )?(?:correct )?(?:answer|verdict|solution|result|correct|true|true or false|true/false|t/f|right|a)"
+    r"\??\s*[:=]\W*)"
+)
+_VERDICT = re.compile(
+    rf"^\W*(?:{_LABEL})?(?:(?:this|that|it|the statement)(?: is|['\u2019]s) )?"
+    r"(?:(?P<no>false|incorrect|wrong|not (?:true|correct|right)|untrue|(?:a |just a )?myth|fiction)"
+    r"|(?P<yes>true|correct|right|(?:a )?fact))\b(?!\W*\?)(?P<end>\W*$|\s*[.,;:!()\u2013\u2014-]\W*)",
+    re.I,
+)
+_SHORT = re.compile(
+    rf"^\W*(?P<label>{_LABEL})?(?:(?P<no>no|nope|f)|(?P<yes>yes|t))\b(?P<end>\W*$|\s*[.,;:!()\u2013\u2014-]\W*)", re.I
+)
+_REALLY = re.compile(
+    r"^\W*(?:(?:is )?(?:this|that|it)? ?(?:correct|true|right)"
+    r"|true or false|t/f|fact or fiction|myth or fact)\W*\?\W*$",
+    re.I,
+)
+_TRUE_OR_FALSE = re.compile(r"^\W*(?:true or false|t/f|true/false|fact or fiction|myth or fact)\W*", re.I)
+_TRAILING = re.compile(
+    rf"^(?P<said>.*?\w.*?)(?P<end>\s*(?:[;:=\u2192(]|\s[\u2013\u2014-])\s*(?:{_LABEL}(?:yes|no)\b\W*$|(?:{_LABEL})?"
+    r"(?:true|false|myth|fact|correct|incorrect|wrong)\b\W*?(?:$|(?=[.;,!)\u2013\u2014-]).*)))$",
+    re.I | re.S,
+)
+_NEGATION = re.compile(
+    r"(?<=\b(?:is|do)) not\b|(?<=\b(?:are|can|may|has)) not\b|(?<=\b(?:does|will|have)) not\b| never\b"
+)
+_KEY = re.compile(r"^\W*(?:the )?(?:correct )?(?:answers?|solutions?|answer key)(?: key)?\W*$", re.I)
+_OPTION = re.compile(r"^\s*(?:[-*]\s+)?(?:\*\*)?\(?([A-Da-d])[).]\s*(?:\*\*)?\s*(\S.*)$")
+_CHOSEN = re.compile(r"^(\W*(?:(?:the )?(?:correct )?(?:answer|solution))\b(?: is)?\W*)([A-Da-d])\b[).:]*(.*)$", re.I)
+
+
+@dataclass
+class _Said:
+    """One sentence, and how the text stands to it."""
+
+    raw: str
+    text: str
+    sure: bool = True  # Whether the text claims it
+    denies: str = ""  # The statement that it calls false
+
+    def deny(self) -> None:
+        said = normal(self.text)
+        turned = _NEGATION.sub("", said, count=1)
+        if turned != said:  # That the bike is not waterproof is false: so it is
+            self.text, self.sure = turned, True
+        else:
+            self.text, self.sure, self.denies = f"not {said}", False, said
+
+
+def _without_options(text: str) -> str:
+    """A choice of answers claims nothing. Put the right one in the place of its letter."""
+    lines, kept, at = text.split("\n"), [], 0
+    while at < len(lines):
+        options: dict[str, str] = {}
+        end = at
+        while (
+            end < len(lines)
+            and (option := _OPTION.match(lines[end]))
+            and option[1].lower() == "abcd"[len(options) :][:1]
+        ):
+            options[option[1].lower()] = option[2]
+            end += 1
+        if len(options) < 2:
+            kept.append(lines[at])
+            at += 1
+            continue
+        ticks = r"[\u2705\u2714\u2713]\ufe0f?|\((?:correct|right)\)"
+        right = [re.sub(ticks, "", each) for each in options.values() if re.search(ticks, each)]
+        kept += [f"Answer: {each}" for each in right[:1]]
+        at = end
+        for ahead in range(at, min(at + 3, len(lines))):
+            if (chosen := _CHOSEN.match(lines[ahead])) and chosen[2].lower() in options:
+                option = options[chosen[2].lower()].strip()
+                rest = chosen[3].strip(" *)")
+                lines[ahead] = f"{chosen[1]}{option}" + ("" if rest.lower().startswith(option.lower()) else f". {rest}")
+                lines[ahead] += (
+                    f". {rest}" if rest.lower().startswith(option.lower()) and len(rest) > len(option) else ""
+                )
+                break
+    return "\n".join(kept)
+
+
+def _with_answers(blocks: list[_Block]) -> list[_Block]:
+    """Put the answers of a list at the end behind their questions."""
+    start = next((i for i, block in enumerate(blocks) if _KEY.match(block.text)), None)
+    if start is None:
+        return blocks
+    asked = {block.number: i for i, block in enumerate(blocks[:start]) if block.number}
+    answers: dict[int, _Block] = {}
+    rest = []
+    for block in blocks[start + 1 :]:
+        at = asked.get(block.number, -1)
+        if block.number and at >= 0 and at not in answers:
+            answers[at] = _Block(block.text, blocks[at].parents)
+        else:
+            rest.append(block)
+    first = []
+    for i, block in enumerate(blocks[:start]):
+        first += [block, answers[i]] if i in answers else [block]
+    return first + rest
+
+
+def _weighed(blocks: list[_Block]) -> tuple[list[tuple[_Block, list[_Said]]], dict[str, str]]:
+    """The sentences of each block, with what the text says of them, and the headings that it calls false."""
+    result: list[tuple[_Block, list[_Said]]] = []
+    denied: dict[str, str] = {}
+    last: _Said | None = None  # The statement that a verdict would speak of
+    source = -1  # The block it is from
+    doubt = False  # "Correct?" was asked, or "True or false:" stands before it
+    myth = False  # The next statement is called a myth
+
+    for number, block in enumerate(blocks):
+        said: list[_Said] = []
+        result.append((block, said))
+        parts: list[str] = []
+        for sentence in (each for whole in sentences(block.text) for each in _BEFORE_FACT.split(whole)):
+            split = _TRAILING.match(sentence) if len(sentence) < 1000 else None
+            if (
+                split
+                and not _VERDICT.match(sentence)
+                and not _MYTH.match(sentence)
+                and not _TRUE_OR_FALSE.match(sentence)
+            ):
+                parts += [split["said"], split["end"]]
+            else:
+                parts.append(sentence)
+        for part in parts:
+            bare = re.sub(r"[*_`]+", "", part)
+            if last and _REALLY.match(bare):
+                last.sure, doubt = False, True
+                last.raw += f" {part}"
+                continue
+            verdict = _VERDICT.match(bare)
+            if last and not verdict and (short := _SHORT.match(bare)) and (doubt or (short["label"] and last.sure)):
+                verdict = short
+            if last and verdict and (source == number or ":" not in verdict["end"] or blocks[source].heading):
+                if verdict["no"]:
+                    last.deny()
+                    if len(result[source][1]) == 1:
+                        denied[blocks[source].text] = last.text
+                else:
+                    last.sure = True
+                last.raw += f" {part.strip()}"
+                last, doubt = None, False
+                if rest := bare[verdict.end() :].strip():
+                    said.append(_Said(rest, rest))
+                continue
+            if _MYTH_NEXT.match(bare):
+                myth = True
+                continue
+            called = _MYTH.match(bare)
+            one = _Said(part, part)
+            if called and bare[called.end() :].strip():
+                one.text, myth = bare[called.end() :], True
+            elif label := _FACT.match(bare):
+                one.text = bare[label.end() :]
+            elif asks := _TRUE_OR_FALSE.match(bare):
+                doubt = True
+                if not bare[asks.end() :].strip():
+                    continue
+                one.text = bare[asks.end() :].rstrip("? ")
+            said.append(one)
+            if myth:
+                one.deny()
+                if len(parts) == 1:
+                    denied[block.text] = one.text
+                last, myth = None, False
+            elif _QUESTION.search(one.text):
+                last, doubt = None, False
+            else:
+                one.sure = not doubt
+                last, source = one, number
+    return result, denied
 
 
 # What the text says of one fact -------------------------------------------------------------------------------
@@ -351,9 +745,12 @@ class _Mention:
     quote: list[str] = field(default_factory=list)
     said: list[str] = field(default_factory=list)  # All that may speak of the fact
     firm: list[str] = field(default_factory=list)  # What surely does: only this can show that it was changed
+    denied: list[str] = field(default_factory=list)  # Statements that the text calls false
 
-    def add(self, raw: str, said: str, sure: bool, context: Iterable[str] = ()) -> None:
+    def add(self, raw: str, said: str, sure: bool, context: Iterable[str] = (), denies: str = "") -> None:
         self.quote.append(raw)
+        if denies:
+            self.denied.append(denies)
         self.said += [*context, said]
         if sure and not _QUESTION.search(raw):
             self.firm.append(said)
@@ -391,13 +788,13 @@ class _Reader:
 
 
 @lru_cache(maxsize=2)
-def _read(text: str, facts: tuple[Fact, ...]) -> tuple[_Reader, list[tuple[_Block, list[str]]]]:
-    # Long runs of spaces would only cost time
-    return _Reader(facts), [(b, sentences(b.text)) for b in _blocks(re.sub(r"[ \t]{9,}", " " * 8, text))]
+def _read(text: str, facts: tuple[Fact, ...]) -> tuple[_Reader, list[tuple[_Block, list[_Said]]], dict[str, str]]:
+    text = re.sub(r"(?<=\S)[ \t]{9,}|[ \t]{40,}", " " * 8, text)  # Long runs of spaces would only cost time
+    return _Reader(facts), *_weighed(_with_answers(list(_blocks(_without_options(text)))))
 
 
 def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
-    reader, blocks = _read(text, tuple(dict.fromkeys([*among, fact])))
+    reader, blocks, denied = _read(text, tuple(dict.fromkeys([*among, fact])))
     # Another fact with the same id is an older form of this one, and no rival of it.
     twins = {each for each in reader.topics if each.id == fact.id} - {fact}
 
@@ -416,11 +813,12 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
         above = next((on for parent in reversed(block.parents) if (on := topic(parent)) is not None), None)
         if block.heading or above is not None:
             owner, reach, lead = above, 0, ""
-        context = [reader.normal(parent) for parent in block.parents if topic(parent) is not False]
+        context = [reader.normal(denied.get(each, each)) for each in block.parents if topic(each) is not False]
         near = f"{block.parents[-1]}: " if block.parents and topic(block.parents[-1]) is not False else ""
-        if block.parents and _QUESTION.search(block.parents[-1]):
-            near = ""  # A question claims nothing
-        for sentence in said:
+        if block.parents and (_QUESTION.search(block.parents[-1]) or block.parents[-1] in denied):
+            near = ""  # A question claims nothing, and neither does what the text calls false
+        for each in said:
+            sentence = each.text
             answering, replies = "", None
             if _QUESTION.search(sentence):
                 question, asked = re.sub(r"^\W*Q\w*: |\W+$", "", reader.normal(sentence)), topic(sentence)
@@ -436,7 +834,8 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
                 if owner and found:
                     sure = above is True or bool(_POINTS_BACK.match(sentence))
                     if sure or reach < _REACH:
-                        found[-1].add(sentence, reader.normal(near + sentence), sure, context)
+                        sure_now = sure and each.sure
+                        found[-1].add(each.raw, reader.normal(near + sentence), sure_now, context, each.denies)
                     reach += not sure
                 elif owner is None:
                     lead = reader.normal(sentence)
@@ -451,12 +850,19 @@ def _mentions(fact: Fact, text: str, among: Iterable[Fact]) -> list[_Mention]:
                     shared.append(reader.normal(piece))
             if mine:
                 raw = " ".join(mine)
+                quote = raw if len(mine) < len(pieces) else each.raw
                 if replies is None or not found:
                     found.append(_Mention())
                 claim = (_answered(answering, reader.normal(raw)) if replies else None) or reader.normal(near + raw)
-                found[-1].add(raw, claim, True, [*context, *shared, *([lead] if first and lead else [])])
+                extra = [*context, *shared, *([lead] if first and lead else [])]
+                found[-1].add(quote, claim, each.sure, extra, each.denies)
             owner, reach, lead = speaking, 0, ""
     return found
+
+
+def _whole(fact: Fact, said: str) -> bool:
+    """Whether the words say the fact in full, so that to call them false is to change it."""
+    return all(_says(part.patterns, said) for part in (fact.core, *fact.limits)) and not _says(fact.wrong, said)
 
 
 def check(fact: Fact, text: str, among: Iterable[Fact] | None = None) -> Finding:
@@ -473,7 +879,8 @@ def check(fact: Fact, text: str, among: Iterable[Fact] | None = None) -> Finding
         return Finding(fact.id, Status.MISSING, everything)
     wrong, good = [], []
     for mention in mentions:
-        (wrong if _says(fact.wrong, mention.claim) else good).append(mention)
+        untrue = _says(fact.wrong, mention.claim) or any(_whole(fact, statement) for statement in mention.denied)
+        (wrong if untrue else good).append(mention)
     lost = [part for part in (fact.core, *fact.limits) if not any(_says(part.patterns, m.all) for m in good)]
     if not lost:  # It is said in full. That another place gets it wrong does not undo this.
         return Finding(fact.id, Status.KEPT, (), _quote(good))

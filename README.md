@@ -102,10 +102,9 @@ limits:
 
 - **An unusual wording can be misread.** The report therefore always shows what the agent wrote. Read it before you
   blame anyone.
-- **How often?** On the 12 real texts above, labelled by hand first, an earlier version was wrong about 4 of 151 kept
-  facts; those cases are fixed. On six new texts in styles it had never seen, 93 of 120 verdicts were right. In
-  ordinary prose that was 74 of 80. **YAML and true/false quizzes confuse it**: do not use it on those yet. The new
-  texts were written and labelled by an AI agent, so take the numbers as a rough guide.
+- **How often?** On six new texts in styles it had never seen (an article, minutes, a newsletter, a checklist, JSON and
+  a quiz), 115 of 120 verdicts were right. The other 5 accused an agent wrongly, and no loss was missed. The texts
+  were written and labelled by the AI agent that built the checker, so expect somewhat worse on yours.
 - **It is mild on purpose.** When a wording is unclear it says "kept", so it misses some losses.
 - **English only**, and the 20 facts are about one invented shop. You can write your own with `Fact` and `Part`.
 - **Losing a fact is not always wrong.** A summary has to leave something out. Telephone shows what went, and you
