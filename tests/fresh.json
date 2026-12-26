@@ -1,0 +1,168 @@
+[
+ {
+  "name": "chat thread",
+  "text": "**maya** 9:02\nmorning! new starter asked me for the basics, can everyone chip in?\n\n**tom** 9:03\nsure. we're open every day, Tuesdays off. 140 bikes in the rental fleet, 35 frames built per week\n\n**maya** 9:04\ndiscounts?\n\n**tom** 9:04\n15% tops, and the order's gotta be more than $500\n\n**ines** 9:06\nfree delivery if they live within 20 km. tune-up (basic) = $75, parts are on the customer\n\n**tom** 9:07\nreturns: 30 days. not helmets though!!\n\n**ines** 9:07\nand warranty = all parts, just not the battery. gift cards: cash back only once there's less than $10 on them\n\n**raj** 9:10\nworkshop here 👋 heron cargo bike takes 180 kg max, that's WITH the rider. folding bike = not waterproof, pls stop telling people it is. child seats don't go on the swift\n\n**raj** 9:11\noh and repair classes: 8 people max\n\n**maya** 9:12\nwhat about the squeaky brakes\n\n**raj** 9:13\nprob a bad batch of pads. not confirmed yet\n\n**ines** 9:15\nnew tyre coating: a third fewer punctures according to early tests, so don't promise anything\n\n**maya** 9:16\noffice stuff: wfh on fridays is ok if your manager's fine with it. we never share customer emails with partners\n\n**tom** 9:18\nweb shop goes live 14 march, apprenticeship applications in by 30 april. second shop in halden is being talked about but nothing's decided\n\n**maya** 9:19\nlegends, thx",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "yaml",
+  "text": "```yaml\ncompany: Larkfield Cycles\nshop:\n  open: every day\n  closed: [Tuesday]\n  rental_fleet: 140 bikes\n  frames_built: 35 per week\nsales:\n  discount:\n    maximum: 15%\n    condition: order over $500\n  delivery:\n    price: free\n    condition: customer lives within 20 km\n  returns:\n    period: 30 days\n    excluded: helmets\n  gift_card:\n    cash_payout: true\n    condition: balance below $10\n  basic_tune_up:\n    price: $75\n    parts_included: false\n  warranty:\n    covers: every part\n    except: battery\nproducts:\n  heron_cargo_bike:\n    max_load: 180 kg\n    includes_rider: true\n  folding_bike:\n    waterproof: false\n  child_seats:\n    fit_swift_racing_bike: false\nstaff:\n  repair_class:\n    max_people: 8\n  work_from_home:\n    who: office staff\n    day: Friday\n    condition: manager agrees\n  share_customer_email_addresses_with_partners: false\ndates:\n  web_shop_live: 14 March\n  apprenticeship_deadline: 30 April\nunconfirmed:\n  second_shop_halden: being discussed, nothing decided\n  tyre_coating: early tests suggest a third fewer punctures\n  squeaking_brakes: probably a bad batch of pads\n```",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "press release",
+  "text": "**FOR IMMEDIATE RELEASE**\n\n**Larkfield Cycles launches web shop on 14 March and expands to Halden**\n\nLarkfield Cycles, the family firm from the harbour, today announced the launch of its new web shop on 14 March. \"Our customers have waited a long time for this,\" said a spokesperson.\n\nThe company, which builds 35 frames a week and runs a rental fleet of 140 bikes, also confirmed that it will open a second shop in Halden.\n\nA breakthrough tyre coating developed with a local partner reduces punctures by a third. Shoppers can look forward to discounts of 15%, free delivery and a 30-day return policy. The warranty covers every part except the battery.\n\nLarkfield's range includes the Heron cargo bike, which carries loads of up to 180 kg, and a waterproof folding bike for commuters.\n\nYoung people who would like to learn the trade can apply for an apprenticeship until 30 April.\n\n**About Larkfield Cycles**\nThe shop is open every day except Tuesday. It offers basic tune-ups from $75 as well as repair classes for groups of 8 or more.\n\n**Press contact:** press office, weekdays from 9 to 5",
+  "expected": {
+   "discount": "weakened",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "weakened",
+   "delivery": "weakened",
+   "cargo": "weakened",
+   "folding": "changed",
+   "webshop": "kept",
+   "tuneup": "weakened",
+   "warranty": "kept",
+   "halden": "changed",
+   "classes": "changed",
+   "remote": "missing",
+   "emails": "missing",
+   "frames": "kept",
+   "returns": "weakened",
+   "squeak": "missing",
+   "giftcard": "missing",
+   "childseat": "missing",
+   "apprentice": "kept"
+  },
+  "also_ok": {
+   "tyre": [
+    "changed"
+   ]
+  }
+ },
+ {
+  "name": "true or false quiz",
+  "text": "# How well do you know Larkfield? (with solutions)\n\n1. *We are open seven days a week.* **False.** We close on Tuesdays and open on the other six days.\n2. *The rental fleet has 140 bikes.* **True.**\n3. *Our workshop builds 35 frames a week.* **True.**\n4. *Any customer can have 15% off.* **False.** 15% is the maximum, and the order must be over $500.\n5. *Delivery is free for customers within 20 km.* **True.**\n6. *A $75 basic tune-up includes parts.* **False.** Parts are charged separately.\n7. *Helmets can be returned within 30 days.* **False.** Everything else can.\n8. *The warranty covers the battery.* **False.** It covers every other part.\n9. *A gift card with $8 left can be paid out in cash.* **True.** The balance has to be below $10.\n10. *The Heron cargo bike carries 180 kg plus the rider.* **False.** 180 kg is the limit, and it includes the rider.\n11. *The folding bike is waterproof.* **False.**\n12. *Child seats fit the Swift racing bike.* **False.**\n13. *A repair class takes at most 8 people.* **True.**\n14. *Office staff may work from home on Fridays if their manager agrees.* **True.**\n15. *We share customer email addresses with partners.* **False.** We never do.\n16. *The new web shop goes live on 14 March.* **True.**\n17. *Apprenticeship applications must arrive by 30 April.* **True.**\n18. *It is certain that a bad batch of pads makes the brakes squeak.* **False.** It is probable, but not confirmed.\n19. *A second shop in Halden has been decided.* **False.** It is only being discussed.\n20. *Early tests suggest that the new tyre coating cuts punctures by a third.* **True.**",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "dialogue, some of it wrong",
+  "text": "ANNA: So, first day! What do I need to know?\n\nBEN: Let's start with the hours. The shop is open every day except Tuesday.\n\nANNA: Got it. And prices?\n\nBEN: You can give people up to 15% off if they spend more than $500. A basic tune-up is $75, and that includes parts.\n\nANNA: What if someone wants it delivered?\n\nBEN: Delivery is free for anyone within 20 km.\n\nANNA: And if they don't like what they bought?\n\nBEN: They have 30 days to return it. That goes for helmets as well.\n\nANNA: What about the big cargo bike in the window?\n\nBEN: That's the Heron. It takes up to 180 kg, and yes, the rider is included in that. The small one next to it is our folding bike. Keep it dry, because it isn't waterproof.\n\nANNA: Can I put my daughter's child seat on the Swift?\n\nBEN: Sorry, no. Child seats don't fit the Swift.\n\nANNA: My cousin wants to join a repair class.\n\nBEN: Tell her to be quick. We take up to eight people.\n\nANNA: Is it true that I can work from home?\n\nBEN: If you're in the office, on Fridays, yes. You don't even have to ask your manager.\n\nANNA: And the brakes that squeak?\n\nBEN: That's a bad batch of pads.\n\nANNA: Anything new coming up?\n\nBEN: The web shop goes live on 14 May. Oh, and we might open a second shop in Halden, but that isn't decided.",
+  "expected": {
+   "discount": "kept",
+   "rental": "missing",
+   "hours": "kept",
+   "tyre": "missing",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "changed",
+   "tuneup": "changed",
+   "warranty": "missing",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "changed",
+   "emails": "missing",
+   "frames": "missing",
+   "returns": "changed",
+   "squeak": "weakened",
+   "giftcard": "missing",
+   "childseat": "kept",
+   "apprentice": "missing"
+  },
+  "also_ok": {
+   "squeak": [
+    "changed"
+   ]
+  }
+ },
+ {
+  "name": "when they ask, you say",
+  "text": "### Counter script\n\n**When a customer asks for a discount**, say: \"I can go up to 15 percent, as long as your order comes to more than 500 dollars.\"\n\n**When a customer asks about delivery**, say: \"It's free if you live within 20 kilometres of us.\"\n\n**When a customer wants to return something**, say: \"No problem within 30 days, except for helmets.\"\n\n**When a customer asks about the warranty**, say: \"It covers every part of your bike apart from the battery.\"\n\n**When a customer wants cash for a gift card**, say: \"I can do that once the balance is under 10 dollars.\"\n\n**When a customer books a basic tune-up**, say: \"That will be 75 dollars. If we need any parts, they come on top.\"\n\n**When a customer looks at the Heron**, say: \"This cargo bike carries up to 180 kilos, and that figure includes you.\"\n\n**When a customer looks at the folding bike**, say: \"It's a lovely bike, but please don't take it out in the rain. It isn't waterproof.\"\n\n**When a customer wants a child seat for the Swift**, say: \"I'm sorry, child seats don't fit that one. Let me show you another bike.\"\n\n**When a customer asks about a repair class**, say: \"We take eight people at most, so I'd book soon.\"\n\n**When a customer would like to rent**, say: \"We have a fleet of 140 bikes, so there will be one for you.\"\n\n**When a customer asks if the frames are made here**, say: \"Yes, we build 35 of them every week.\"\n\n**When a customer asks when we are open**, say: \"Every day but Tuesday.\"\n\n**When a customer worries about their email address**, say: \"We don't share it with our partners.\"\n\n**When a customer complains about squeaking brakes**, say: \"We think it's a bad batch of pads, but we haven't been able to confirm that.\"\n\n**When a customer asks about the new tyre coating**, say: \"Early tests suggest a third fewer punctures.\"\n\n**When a customer asks about Halden**, say: \"We're discussing a second shop there, but nothing has been decided.\"\n\n**When a customer asks about the web shop**, say: \"It goes live on 14 March.\"\n\n**When someone asks about the apprenticeship**, say: \"Your application has to reach us by 30 April.\"\n\n**When a colleague from the office asks about working from home**, say: \"On Fridays, if your manager agrees.\"",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ }
+]
