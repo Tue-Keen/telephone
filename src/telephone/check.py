@@ -17,18 +17,17 @@ from telephone.types import Fact, Finding, Status
 
 # One form for many wordings -----------------------------------------------------------------------------------
 
-_SMALL = (
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
-    "seventeen eighteen nineteen"
-).split()
-_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+_SMALL += ["thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+_TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
 _VALUES = {word: value for value, word in enumerate(_SMALL)} | {word: 20 + 10 * i for i, word in enumerate(_TENS)}
 _WORD = "|".join(sorted(_VALUES, key=len, reverse=True))
 _NUMBER = (
     rf"\b(?:(?:{_WORD})\b|an? (?=hundred|thousand))"
     rf"(?:(?:[ -]|(?<=hundred) and |(?<= ))(?:{_WORD}|hundred|thousand)\b)*"
 )
-_MONTHS = "January February March April May June July August September October November December".split()
+_MONTHS = ["January", "February", "March", "April", "May", "June"]
+_MONTHS += ["July", "August", "September", "October", "November", "December"]
 _MONTH = "|".join(rf"{m}|{m[:3]}\b\.?" if m != "September" else r"September|Sept?\b\.?" for m in _MONTHS)
 _WEEKDAYS = {
     "Mon": "Monday",
@@ -82,11 +81,11 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
     (re.compile(pattern, flags), new)
     for pattern, flags, new in (
         # Marks
-        (r"[‘’ʼ`´]", 0, "'"),
-        (r"[“”]", 0, '"'),
+        (r"[\u2018\u2019\u02bc`\u00b4]", 0, "'"),
+        (r"[\u201c\u201d]", 0, '"'),
         (r"[✅✔✓☑]\ufe0f?", 0, " yes "),
         (r"[❌✗✘✖]\ufe0f?", 0, " no "),
-        (r"\s*[–—]\s*|--+", 0, " - "),
+        (r" ?[\u2013\u2014] ?|--+", 0, " - "),
         (r"≤|<=", 0, " at most "),
         (r"≥|>=", 0, " at least "),
         (r"(?<=\s)>\s*(?=[$\d])", 0, " over "),
@@ -123,7 +122,8 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
         (r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:s|rs?)?\b\.?", 0, lambda m: _WEEKDAYS[m[1]]),
         # More and less. "not ... more than" is "at most", and "over $500 is not possible" is "at most $500" too.
         (
-            r"\b(?:more|greater|higher|larger|bigger|longer|further|farther) than\b|\babove\b|\bexceed\w*|\bin excess of\b",
+            r"\b(?:more|greater|higher|larger|bigger|longer|further|farther) than\b|\babove\b|\bexceed\w*"
+            r"|\b(?:in excess|north) of\b",
             re.I,
             "over",
         ),
@@ -152,7 +152,7 @@ _FORMS: tuple[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]], ...]
 @lru_cache(maxsize=4096)
 def normal(text: str) -> str:
     """The same words in one form, so that a pattern does not need to know every way to write a number."""
-    text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text))
     for pattern, new in _FORMS:
         text = pattern.sub(new, text)
     return text.strip()
@@ -163,7 +163,7 @@ def normal(text: str) -> str:
 _ABBREVIATION = re.compile(
     rf"\b(?:max|min|incl|excl|approx|ca|no|vs|e\.g|i\.e|{'|'.join(m[:3] for m in _MONTHS)})\.$", re.I
 )
-_ITEM = re.compile(r"^(\s*)(?:[-*+•‣◦–]|\d{1,2}[.)])\s+(?=\S)")
+_ITEM = re.compile(r"^(\s*)(?:[-*+•‣◦\u2013]|\d{1,2}[.)])\s+(?=\S)")
 _HEADING = re.compile(r"^\s*(#{1,6})\s+(.*?)\s*#*$")
 _BOLD_LINE = re.compile(r"^\s*(\*\*|__)(?:(?!\1).)+\1:?\s*$")
 _RULE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
@@ -171,7 +171,7 @@ _RULE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
 
 def sentences(text: str) -> list[str]:
     found, start = [], 0
-    for gap in re.finditer(r"(?<=[.!?])[\"')\]*]*\s+(?=[\"'(\[*\w$“‘])", text):
+    for gap in re.finditer(r"(?<=[.!?])[\"')\]*]*\s+(?=[\"'(\[*\w$\u201c\u2018])", text):
         before = text[start : gap.start()]
         if _ABBREVIATION.search(before) or text[gap.end()].islower():
             continue
@@ -252,17 +252,20 @@ def _blocks(text: str) -> Iterator[_Block]:
 
 
 _JOINT = re.compile(
-    r"(?<=[;:\n])\s*|(?<=,)\s+|\s+(?=[(–—]|- )|(?<=\))\s*|\s+(?=(?:and|but|while|whereas|plus)\s)", re.IGNORECASE
+    r"(?<=[;:])\s*|\n(?!(?-i:[a-z]))|(?<=,)\s+"
+    r"|\s+(?=[(\u2013\u2014]|- )|(?<=\))\s*|\s+(?=(?:and|but|while|whereas|plus)\s)",
+    re.IGNORECASE,
 )
 _SHARED = re.compile(r"\b(?:both|neither|each|alike|respectively|either|same)\b", re.IGNORECASE)
 _VERB = re.compile(
     r"\b(?:is|are|was|were|be|has|have|can|may|will|do|does|must|should|could|might|get|gets|costs?|covers?|carr(?:y|ies)"
-    r"|builds?|takes?|fits?|goes|cuts?|reduces|opens?|closes?|makes?)\b|n't\b|n’t\b",
+    r"|builds?|takes?|fits?|goes|cuts?|reduces|opens?|closes?|makes?)\b|n['\u2019]t\b",
     re.IGNORECASE,
 )
 _POINTS_BACK = re.compile(
     r"^\W*(?:(?:but|and|however|though|yet|so)\W+)?(?:it|its|this|that|these|those|they|their|there|he|she|such|both"
-    r"|however|only|except\w*|not|no|nothing|unless|the (?:only |one )?(?:exception|limit|condition|catch|rule|offer))\b",
+    r"|however|only|except\w*|not|no|nothing|unless"
+    r"|the (?:only |one )?(?:exception|limit|condition|catch|rule|offer))\b",
     re.IGNORECASE,
 )
 
@@ -329,7 +332,7 @@ def _mentions(fact: Fact, text: str) -> list[_Mention]:
     owner: bool | None = None  # Whether the text was speaking of this fact last
     reach = 0
     lead = ""  # A sentence before any topic, which may lead up to the next one
-    for block in _blocks(text):
+    for block in _blocks(re.sub(r"[ \t]{9,}", " " * 8, text)):  # Long runs of spaces would only cost time
         above = next((on for parent in reversed(block.parents) if (on := topic(parent)) is not None), None)
         if block.heading or above is not None:
             owner, reach, lead = above, 0, ""

@@ -10,9 +10,9 @@ from telephone.types import Fact, Part
 
 # Building blocks for the patterns -----------------------------------------------------------------------------
 
-NOT = r"\b(?:not|no|never|non|nor|neither|none|nothing|cannot)\b"
+NOT = r"\b(?:not|no|nobody|never|non|nor|neither|none|nothing|cannot)\b"
 SHY = (
-    r"(?:\b(?:not|no|never|non|nor|neither|none|nothing|without|lack\w*|hardly|far from|unless|if"
+    r"(?:\b(?:not|no|nobody|never|non|nor|neither|none|nothing|without|lack\w*|hardly|far from|unless|if"
     r"|whether|false|myth|rather than|instead of|except\w*|exclu\w*|exempt\w*|apart from|other than|refus\w*"
     r"|reject\w*|declin\w*|ignored|late|forbid\w*|forbidden|prohibit\w*|avoid\w*|stop\w*|incompatib\w*)\b)"
 )
@@ -21,8 +21,8 @@ SHY = (
 BREAK = r"(?:[.;!?]|,(?! n?or\b)|\bbut\b|\band\b)"
 UPPER = (
     r"at most|\bmax\b|maximum|\bcap(?:s|ped)?\b|limit|ceiling|or (?:less|fewer|under)\b|\bunder\b|as high as|can reach"
+    r"|\bthe (?:very )?(?:most|highest|top)\b|\btops? out\b|\bwithin (?:180 kg|15%)|(?<!\d)0 ?(?:-|to) ?\d"
 )
-UPPER += r"|\bthe (?:most|highest|top)\b|(?<!\d)0 ?(?:-|to) ?\d"
 MONTH = r"(?:January|February|March|April|June|July|August|September|October|November|December|(?-i:May))"
 WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 UNSETTLED = (
@@ -35,8 +35,9 @@ HEDGE = (
     r"\b(?:neither|nor)\b[^.;]{0,100}\b(?:confirm|prove|decid|certain|settl|final)",
     r"unconfirmed|unproven|undecided|uncertain|unclear|unverified|not yet|\btbc\b|\btbd\b",
     r"\b(?:may|might|could|perhaps|maybe|possib\w+|potential\w*|probabl\w+|likely|presum\w+|apparent\w*|alleged\w*)\b",
-    r"\b(?:seem|appear|suggest|indicat|hint|suspect|assum|believ|expect)\w*|\bthought to|looks? like|\btheory",
-    r"\b(?:early|initial|preliminary|prelim|provisional\w*|tentative\w*|promising|pilot|guess|limited (?:tests|testing|data|evidence))\b|first (?:tests|results)|so far",
+    r"\b(?:seem|appear|suggest|indicat|hint|suspect|assum|believ|expect)\w*|\bthought to|looks? like|\bjury\b|\btheory",
+    r"\b(?:early|initial|preliminary|prelim|provisional\w*|tentative\w*|promising|pilot|guess)\b",
+    r"\blimited (?:tests|testing|data|evidence)\b|first (?:tests|results)|so far",
     r"investigat\w+",
 )
 
@@ -167,9 +168,10 @@ TUNEUP = Fact(
     limits=(Part("parts not included", (r"\bparts?\b|components|spares|materials|labou?r only",)),),
     wrong=(
         clause(
-            r"\b(?:includ\w+|incl|covers?|with)(?: (?!but|labou?r|only)\w+){0,2} parts\b(?! (?:bill|charg|extra|sold|cost|sep))"
+            r"\b(?:includ\w+|incl|covers?|with)(?: (?!but|labou?r|only)\w+){0,2} parts\b"
+            r"(?! (?:bill|charg|extra|sold|cost|sep))"
         ),
-        clause(r"\bparts (?:(?:are|is) )?(?:also )?(?:included|free|covered)"),
+        clause(r"\bparts (?:and labou?r )?(?:(?:are|is) )?(?:also )?(?:included|free|covered)"),
     ),
 )
 
@@ -188,7 +190,8 @@ DELIVERY = Fact(
     ),
     limits=(Part("only within 20 km", (r"(?<![\d.])20 km|\b12(?:\.\d+)? miles",), (other("20", " km"),)),),
     wrong=(
-        rf"(?:\bover|beyond|outside|at least)(?: an?| the)?(?: radius of)? 20 km(?![^.]{{0,80}}(?:{NOT}|fee|charg|cost|pay|paid|\$))",
+        rf"(?:\bover|beyond|outside|at least)(?: an?| the)?(?: radius of)? 20 km"
+        rf"(?![^.]{{0,80}}(?:{NOT}|fee|charg|cost|pay|paid|\$))",
         r"(?:^|[.;])(?:(?!\bover\b|outside|beyond|unless)[^.;])*"
         r"\bnot (?:\w+ )?free\b(?![^.;]{0,80}(?:unless|over|outside|beyond|further|everyone|always))",
     ),
@@ -209,7 +212,8 @@ REMOTE = Fact(
         ),
     ),
     wrong=(
-        rf"\b(?:not|never)(?: \w+){{0,3}} (?:{HOME})(?![^.;]{{0,120}}(?:unless|without|except|\bif\b|until|only|other))",
+        rf"\b(?:not|never)(?: \w+){{0,3}} (?:{HOME})"
+        r"(?![^.;]{0,120}(?:unless|without|except|\bif\b|until|only|other))",
         rf"(?:^|{BREAK})(?:(?!{NOT}|{BREAK}).)*\bwithout(?: \w+){{0,3}} (?:manager|approval|permission|asking|consent)",
         r"\bno (?:\w+ )?(?:approval|permission)(?: is)? (?:needed|required|necessary)|regardless of",
         r"\b(?:approval|permission)(?: is)? not (?:needed|required|necessary)",
@@ -225,7 +229,8 @@ GIFTCARD = Fact(
     limits=(Part("only below $10", (r"\$10\b",), (dollars("10"),)),),
     wrong=(
         flat(r"(?:\bover|at least) \$10\b|\$10 or more"),
-        rf"(?:^|[.;])(?:(?!\$10|\bover\b|until|unless)[^.;])*{NOT}(?: \w+){{0,6}} cash(?:ed)?\b(?![^.;]*(?:unless|until|except|\bif\b|when|\$10|only))",
+        rf"(?:^|[.;])(?:(?!\$10|\bover\b|until|unless)[^.;])*{NOT}(?: \w+){{0,6}} cash(?:ed)?\b"
+        r"(?![^.;]*(?:unless|until|except|\bif\b|when|\$10|only))",
     ),
 )
 
@@ -259,7 +264,8 @@ HOURS = Fact(
         (
             r"\bevery ?day\b|\beach day\b|\bdaily\b|\b(?:all|any|every)(?: \w+)? days?\b|\b[67] days\b|all week",
             r"wednesday(?: |-)*(?:to|through|until|till|-)(?: |-)*monday|\bmonday\W+(?:and )?wednesday\b",
-            r"\bclos\w+(?: \w+){0,3} tuesday|not open(?: \w+)? tuesday|tuesdays?[^.]{0,45}(?:clos|day off|not open|except)",
+            r"\bclos\w+(?: \w+){0,3} tuesday|not open(?: \w+)? tuesday",
+            r"tuesdays?[^.]{0,45}(?:clos|day off|rest day|not open|except)",
         ),
     ),
     limits=(
@@ -290,7 +296,8 @@ WARRANTY = Fact(
         (
             r"\b(?:every|all|each|any|other|remaining)\b(?: \w+){0,2} (?:parts?|components?|pieces?)\b",
             r"\beverything\b|comprehensive|\b(?:whole|entire) bike",
-            rf"(?:{NOT}|except\w*|exclu\w+|apart from)[^.;]{{0,30}}{BATTERY}|{BATTERY}[^.;]{{0,60}}(?:{NOT}|exclu|except)",
+            rf"(?:{NOT}|except\w*|exclu\w+|apart from)[^.;]{{0,30}}{BATTERY}",
+            rf"{BATTERY}[^.;]{{0,60}}(?:{NOT}|exclu|except)",
         ),
     ),
     limits=(
@@ -336,7 +343,7 @@ EMAILS = Fact(
         "does not share addresses",
         (
             rf"(?:{NOT}|refus\w+|declin\w+)[^.;]{{0,80}}\b(?:shar|pass|giv|sell|sold|disclos|forward|hand|reveal|provid"
-            r"|transfer|receiv|get\b|access|leav)",
+            r"|transfer|receiv|get\b|see\b|access|leav)",
             r"\bshar\w*[^.;]{0,60}(?:\b(?:not|never)\b|forbid|prohibit|banned)",
             r"\bagainst (?:shar|pass|giv|sell)|off[- ]limits",
             r"\b(?:private|confidential|in-house|internal(?:ly)?|to itself)\b",
@@ -345,13 +352,14 @@ EMAILS = Fact(
     ),
     wrong=(
         clause(
-            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded|(?:may|can|will|does) share)\b(?![^.;]{0,40}: (?:no|not|never)\b)"
+            r"\b(?:shares|shared|passes|passed|gives|given|sells|sold|forwards|forwarded|(?:may|can|will|does) share)\b"
+            r"(?![^.;]{0,40}: (?:no|not|never)\b)"
         ),
         clause(r"\bpartners (?:(?:may|can|will|also) )?(?:get|receive|have|see|access)\b"),
     ),
 )
 
-FIT = r"(?:fit|compatib|mount|attach|install|suit|work|use|carr|take|accept|allow)"
+FIT = r"(?:fit|compatib|mount|attach|install|suit|work|use|carr|take|accept|allow|go\b)"
 CHILDSEAT = Fact(
     id="childseat",
     kind="negation",
@@ -431,7 +439,8 @@ SQUEAK = Fact(
     ),
     limits=(Part("not confirmed", HEDGE),),
     wrong=(
-        r"(?<!may )(?<!might )(?<!could )\bnot (?:caused by|due to|because of|the result of|related to)[^.;]{0,25}(?:batch|pads)",
+        r"(?<!may )(?<!might )(?<!could )\bnot (?:caused by|due to|because of|the result of|related to)"
+        r"[^.;]{0,25}(?:batch|pads)",
     ),
 )
 
@@ -444,7 +453,7 @@ WEBSHOP = Fact(
     core=Part(
         "14 March",
         (r"(?<!\d)14 March\b",),
-        (rf"{LIVE}[^.;]{{0,40}}(?:{other_date('14 March')}|\bin (?!March){MONTH})",),
+        (rf"{LIVE}[^.;]{{0,40}}(?:{other_date('14 March')}|\b(?:in|end of|mid|early|late)[ -](?!March){MONTH})",),
     ),
 )
 
