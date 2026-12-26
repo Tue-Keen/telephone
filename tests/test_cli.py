@@ -27,7 +27,7 @@ def shown(monkeypatch):
 @pytest.fixture
 def model(monkeypatch):
     """Every member repeats the source, so nothing is lost."""
-    monkeypatch.setattr(cli, "ChatModel", lambda url, name: Script([briefing()] * 100))
+    monkeypatch.setattr(cli, "ChatModel", lambda url, name, **_: Script([briefing()] * 100))
 
 
 RUN = ["run", "--url", "http://localhost:1/v1", "--model", "some/model:7b"]
@@ -56,14 +56,23 @@ def test_runs_are_saved_judged_and_never_overwritten(shown, model, tmp_path):
 
 
 def test_facts_and_team_can_be_chosen(shown, model, monkeypatch):
-    monkeypatch.setattr(cli, "ChatModel", lambda url, name: Script([PACK[-1].text] * 3))
+    monkeypatch.setattr(cli, "ChatModel", lambda url, name, **_: Script([PACK[-1].text] * 3))
     assert cli.main([*RUN, "--facts", PACK[-1].id, "--team", "two-researchers"]) == 0
     ((results, facts, _),) = shown
     assert facts == (PACK[-1],) and len(results[0].trace.steps) == 3
 
 
 @pytest.mark.parametrize(
-    "wrong", [["--facts", "nonsense"], ["--facts", ","], ["--runs", "0"], ["--fail-under", "nan"], ["--team", "x"]]
+    "wrong",
+    [
+        ["--set", "api_key=1"],
+        ["--set", "x"],
+        ["--facts", "nonsense"],
+        ["--facts", ","],
+        ["--runs", "0"],
+        ["--fail-under", "nan"],
+        ["--team", "x"],
+    ],
 )
 def test_wrong_options_are_refused(wrong, model):
     with pytest.raises(SystemExit) as stop:
@@ -123,3 +132,10 @@ def test_an_old_windows_encoding_does_not_crash(monkeypatch, console, expected):
     assert cli.main(["demo"]) == 0
     stream.flush()
     assert stream.buffer.getvalue().strip() == expected
+
+
+def test_settings_reach_the_model(shown, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli, "ChatModel", lambda url, name, **more: seen.update(more) or Script([briefing()] * 4))
+    assert cli.main([*RUN, "--temperature", "0.7", "--set", "max_tokens=90", "--set", "reasoning_effort=none"]) == 0
+    assert seen == {"temperature": 0.7, "extra": {"max_tokens": 90, "reasoning_effort": "none"}}

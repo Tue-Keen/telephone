@@ -8,6 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from telephone.blame import judge
 from telephone.facts import PACK
@@ -61,6 +62,17 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--model", required=True, help="name of the model on that server")
     run.add_argument("--team", choices=TEAMS, default=ROW.name)
     run.add_argument("--runs", type=_count, default=1, metavar="N", help="how often to repeat the test")
+    run.add_argument(
+        "--temperature", type=float, default=0, metavar="T", help="0 repeats itself; 0.7 or so shows the spread"
+    )
+    run.add_argument(
+        "--set",
+        type=_setting,
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="another field for the request, such as reasoning_effort=none or max_tokens=2000",
+    )
     run.add_argument("--facts", type=_pick, default=PACK, metavar="ID,...", help="only these facts")
     run.add_argument("--out", type=Path, metavar="FOLDER", help="save a trace of every run here")
     run.set_defaults(command=_run)
@@ -82,7 +94,7 @@ def _demo(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    model = ChatModel(args.url, args.model)
+    model = ChatModel(args.url, args.model, temperature=args.temperature, extra=dict(args.set) or None)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
     results = []
@@ -151,6 +163,18 @@ def _pick(text: str) -> tuple[Fact, ...]:
     if not wanted:
         raise argparse.ArgumentTypeError("name at least one fact")
     return tuple(fact for fact in PACK if fact.id in wanted)
+
+
+def _setting(text: str) -> tuple[str, Any]:
+    name, sign, value = text.partition("=")
+    if not (name and sign):
+        raise argparse.ArgumentTypeError("write it as name=value")
+    if re.search(r"key|token$|secret|password", name, re.IGNORECASE):  # Settings are saved in the trace
+        raise argparse.ArgumentTypeError(f"settings are saved with the run, so put no key here, but in {KEY_VARIABLE}")
+    try:
+        return name, json.loads(value)
+    except ValueError:
+        return name, value
 
 
 def _count(text: str) -> int:

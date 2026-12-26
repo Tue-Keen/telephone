@@ -165,5 +165,6 @@ DEMO_REPLIES = (
 def demo_trace() -> Trace:
     """A run in which a refund rule, a doubt, a "not" and an invoice go wrong. No model is asked."""
     trace = run_team(ROW, Script(DEMO_REPLIES), DEMO_FACTS)
+    trace.info["scripted"] = True
     trace.info["note"] = "Scripted example: the replies were written by hand and no model was asked."
     return trace
