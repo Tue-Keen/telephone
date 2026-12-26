@@ -15,7 +15,19 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 
-from telephone.scores import Score, Scores, Tally, counted_turns, given, label, score
+from telephone.scores import (
+    Score,
+    Scores,
+    Tally,
+    agent_names,
+    counted_turns,
+    culprits,
+    given,
+    is_silent,
+    label,
+    score,
+    was_carried,
+)
 from telephone.types import Fact, Finding, Result, Status
 
 SYMBOLS = {Status.KEPT: "✅", Status.WEAKENED: "⚠️", Status.CHANGED: "❌", Status.MISSING: "⬜"}
@@ -29,6 +41,8 @@ HOW_IT_WORKS = (
     "Fixed rules looked for certain words; no model judged the texts. An unusual wording can be misread, "
     "so read what the agent wrote before you blame it."
 )
+WHAT_COUNTS = "Only facts that the agent was given in full are counted. It is not judged on the others."
+ONLY_COMMENTS = "If it only comments, leave it out with skip= in the adapter, or do not record it."
 LONGEST_QUOTE = 600
 
 
@@ -68,7 +82,9 @@ class Lost:
     wrote: str
     gone: str
     note: str
-    counted: bool
+    blamed: bool  # The fact is not whole at the end because of this turn
+    carried: bool  # Another agent carried the fact past this turn
+    silent: bool  # The whole text mentions none of the facts
 
 
 Block = Heading | Note | Legend | Table | Lost
@@ -107,17 +123,15 @@ def _one_run(result: Result, facts: tuple[Fact, ...], scores: Scores) -> Report:
         tuple((f.id, *(result.findings[i, f.id].status for i in range(len(turns)))) for f in planted),
         tuple(fact.text for fact in planted),
     )
-    lost = _losses(result, planted)
     blocks: list[Block] = [
-        Note(_arrival(scores)),
+        *_others_at_the_end(scores),
         Heading("Each fact, agent by agent"),
         Legend(),
         grid,
-        Heading("What was lost, and where"),
-        *(lost or [Note("No agent made a fact worse.")]),
+        *_what_was_lost(_losses(result, planted)),
         Heading("How each agent did"),
-        Note("Counted are only facts that the agent was given in full. It is not judged on the others."),
-        _tallies("Agent", scores.agents, spread=False),
+        Note(WHAT_COUNTS),
+        *_tallies("Agent", scores.agents, spread=False),
         Note(HOW_IT_WORKS),
     ]
     return Report(_headline(scores), _about(scores), tuple(blocks))
@@ -152,12 +166,18 @@ def _several_runs(groups: list[Scores], facts: tuple[Fact, ...]) -> Report:
             blocks += [Heading(f"{_who(group)}, {_runs(group.runs)}"), Note(f"{_headline(group)}.")]
         blocks += [
             Heading("How each agent did", level),
-            Note("Counted are only facts that the agent was given in full. It is not judged on the others."),
-            _tallies("Agent", group.agents, spread=group.runs > 1),
+            Note(WHAT_COUNTS),
+            *_tallies("Agent", group.agents, spread=group.runs > 1),
+            *(
+                Note(f"{_silent_text(agent.name)} in {agent.silent} of {_runs(group.runs)}. {ONLY_COMMENTS}")
+                for agent in group.agents
+                if agent.silent
+            ),
             Heading("Which kinds of fact were lost", level),
             Note("The same counts by kind. A fact counts once for each agent that was given it in full."),
-            _tallies("Kind", group.kinds, spread=group.runs > 1),
+            *_tallies("Kind", group.kinds, spread=group.runs > 1),
             Heading("Who lost each fact first", level),
+            Note("Only runs in which the fact did not arrive whole. Two agents side by side can both have lost it."),
             Table(
                 ("Fact", "Arrived whole", "First lost by"),
                 tuple(
@@ -165,7 +185,7 @@ def _several_runs(groups: list[Scores], facts: tuple[Fact, ...]) -> Report:
                         fact.fact,
                         f"{fact.arrived.kept} of {_runs(fact.arrived.total)}",
                         ", ".join(f"{who} ({n} of {_runs(fact.arrived.total)})" for who, n in fact.first_lost.items())
-                        or "no agent",
+                        or ("no agent" if not fact.arrived.lost else "not known"),
                     )
                     for fact in group.facts
                 ),
@@ -176,50 +196,95 @@ def _several_runs(groups: list[Scores], facts: tuple[Fact, ...]) -> Report:
 
 
 def _headline(scores: Scores) -> str:
-    """Name the agent that lost the most. Weakened, changed and missing facts all count as lost."""
-    over = f" over {scores.runs} runs" if scores.runs > 1 else ""
-    losers = [agent for agent in scores.agents if agent.total.lost]
+    """First what arrived, then the agent because of which the most did not arrive in full."""
+    end = scores.arrived.total
+    over = f"Over {scores.runs} runs, " if scores.runs > 1 else ""
+    if not end.lost:
+        return f"{over}{'every' if over else 'Every'} fact arrived whole: {_kept(end)}"
+    arrived = f"{over}{end.kept} of {_facts(end.total)} arrived whole"
+    losers = [agent for agent in scores.agents if agent.blamed]
     if not losers:
-        end = scores.arrived.total
-        if end.lost:
-            return f"No agent is counted as losing a fact, but only {end.kept} of {end.total} arrived whole{over}"
-        return f"Every fact arrived whole: {end.kept} of {end.total}{over}"
-    most = max(agent.total.lost for agent in losers)
-    top = [agent for agent in losers if agent.total.lost == most]
+        return f"{arrived}. No agent can be named for the rest, because the run does not say where a text came from"
+    most = max(agent.blamed for agent in losers)
+    top = [agent for agent in losers if agent.blamed == most]
     if len(top) == 1:
-        verb = "lost facts" if len(losers) == 1 else "lost the most"
-        return f"{_the(top[0].name)} {verb}: {most} of the {top[0].total.total} facts it was given in full{over}"
+        (agent,) = top
+        if agent.silent == len(agent.runs):
+            return f"{arrived}. {_silent_text(agent.name)}"
+        verb = "lost" if len(losers) == 1 else "lost the most:"
+        return f"{arrived}. {_the(agent.name)} {verb} {most} of the {_facts(agent.total.total)} it was given in full"
     names = [_the(agent.name) for agent in top]
     names = [names[0], *(name[0].lower() + name[1:] for name in names[1:])]
-    counts = {agent.total.total for agent in top}
-    share = f"{most} of the {counts.pop()} facts" if len(counts) == 1 else _facts(most)
     who = f"{', '.join(names[:-1])} and {names[-1]}"
-    each = "each was given in full" if len({agent.total.total for agent in top}) == 1 else "each"
-    return f"{who} lost the most: {share} {each}{over}"
+    given_in_full = {agent.total.total for agent in top}
+    if len(given_in_full) == 1:
+        share = f"{most} of the {_facts(given_in_full.pop())} each was given in full"
+    else:
+        share = f"{_facts(most)} each"
+    return f"{arrived}. {who} lost {'' if len(top) == len(losers) else 'the most: '}{share}"
 
 
-def _arrival(scores: Scores) -> str:
+def _silent_text(agent: str) -> str:
+    return f"{_the(agent)}'s text mentions none of the facts"
+
+
+def _others_at_the_end(scores: Scores) -> list[Block]:
     end = scores.arrived.total
     rest = [f"{getattr(end, s)} {s}" for s in ("weakened", "changed", "missing") if getattr(end, s)]
-    return f"At the end, {end.kept} of {_facts(end.total)} arrived whole" + (f"; {', '.join(rest)}." if rest else ".")
+    return [Note(f"The others at the end: {', '.join(rest)}.")] if rest else []
+
+
+def _what_was_lost(losses: list[Lost]) -> list[Block]:
+    """In full what did harm, and in one line each what another agent made up for or a mere comment left out."""
+    silent = dict.fromkeys(lost.turn for lost in losses if lost.silent)
+    full = [lost for lost in losses if not lost.silent and not lost.carried]
+    blocks: list[Block] = [
+        Heading("What was lost, and where"),
+        *(Note(f"{_silent_text(turn)}. {ONLY_COMMENTS}") for turn in silent),
+        *full,
+    ]
+    if not silent and not full:
+        blocks.append(Note("Nothing was lost on the way to the end."))
+    carried: dict[str, list[str]] = {}
+    for lost in losses:
+        if lost.carried and not lost.silent:
+            carried.setdefault(lost.turn, []).append(f"{lost.fact} ({lost.after})")
+    if carried:
+        blocks.append(Heading("Left out or weakened, but another agent or turn carried it"))
+        blocks += [Note(f"{turn}: {', '.join(facts)}.") for turn, facts in carried.items()]
+    return blocks
 
 
 def _losses(result: Result, planted: list[Fact]) -> list[Lost]:
-    before, counted, turns = given(result), counted_turns(result), _turn_names(result)
+    before, counted, blamed = given(result), counted_turns(result), culprits(result)
+    agents, turns = agent_names(result.trace), _turn_names(result)
     found = []
     for fact in planted:
-        for position, step in enumerate(result.trace.steps):
+        for position, agent in enumerate(agents):
             was, now = before[position, fact.id], result.findings[position, fact.id]
             if now.status.rank <= was.rank:
                 continue
-            note, judged = "", counted.get((step.agent, fact.id)) == position
+            note, judged = "", counted.get((agent, fact.id)) == position
             if was != Status.KEPT:
-                note = f"The fact was already {was} when it reached {step.agent}, so it is not in this agent's count."
+                note = f"The fact was already {was} when it reached {agent}, so it is not in this agent's count."
             elif not judged:
-                note = f"{step.agent} was given the fact in full again later. Only that later turn is counted."
+                note = f"{agent} was given the fact in full in another turn too. Only that turn is counted."
             wrote = now.quote or "(nothing about this)"
             found.append(
-                Lost(fact.id, step.agent, turns[position], was, now.status, fact.text, wrote, _gone(now), note, judged)
+                Lost(
+                    fact=fact.id,
+                    agent=agent,
+                    turn=turns[position],
+                    before=was,
+                    after=now.status,
+                    planted=fact.text,
+                    wrote=wrote,
+                    gone=_gone(now),
+                    note=note,
+                    blamed=(position, fact.id) in blamed,
+                    carried=was_carried(result, blamed, position, fact.id),
+                    silent=is_silent(result, position),
+                )
             )
     return found
 
@@ -230,22 +295,28 @@ def _gone(finding: Finding) -> str:
     if finding.status == Status.MISSING and finding.quote:
         return f"the main point: {finding.lost[0]} (the subject does come up)"
     if finding.status == Status.MISSING:
-        return f"the whole fact: {'; '.join(finding.lost)}"
+        return "the whole fact"
     return "; ".join(finding.lost)
 
 
-def _tallies(name: str, scores: tuple[Score, ...], spread: bool) -> Table:
-    return Table(
-        (name, "Given in full", "Kept", "Weakened", "Changed", "Missing", *(("Lowest run", "Highest run") * spread)),
-        tuple(
-            (
-                s.name,
-                *(str(n) for n in (s.total.total, s.total.kept, s.total.weakened, s.total.changed, s.total.missing)),
-                *(_spread(s, len(s.runs)) if spread else ()),
-            )
-            for s in scores
-        ),
+def _tallies(name: str, scores: tuple[Score, ...], spread: bool) -> list[Block]:
+    """The counts, with a column for what another agent carried if there is anything to show in it."""
+    carried = any(s.carried for s in scores)
+    head = (name, "Given in full", "Kept", "Weakened", "Changed", "Missing")
+    rows = tuple(
+        (
+            s.name,
+            *(str(n) for n in (s.total.total, s.total.kept, s.total.weakened, s.total.changed, s.total.missing)),
+            *((str(s.carried),) * carried),
+            *(_spread(s, len(s.runs)) if spread else ()),
+        )
+        for s in scores
     )
+    table = Table((*head, *(("Carried elsewhere",) * carried), *(("Lowest run", "Highest run") * spread)), rows)
+    meaning = (
+        "Carried elsewhere: not kept in full here, but another agent or turn passed the fact on, so no harm came of it."
+    )
+    return [table, *([Note(meaning)] * carried)]
 
 
 def _spread(scores: Score, runs: int) -> tuple[str, str]:
@@ -256,8 +327,15 @@ def _spread(scores: Score, runs: int) -> tuple[str, str]:
 
 def _share_of_runs(group: Scores) -> str:
     total = group.arrived.total
-    percent = f" ({100 * total.kept / total.total:.0f}%)" if group.runs > 1 and total.total else ""
-    return _kept(total) + percent
+    return _kept(total) + (f" ({_percent(total)})" if group.runs > 1 and total.total else "")
+
+
+def _percent(tally: Tally) -> str:
+    """Never "100%" if something was lost, and never "0%" if something was kept."""
+    rounded = round(100 * tally.kept / tally.total)
+    if rounded == 100 and tally.lost:
+        return "over 99%"
+    return "under 1%" if rounded == 0 and tally.kept else f"{rounded}%"
 
 
 def _rest(group: Scores) -> tuple[str, str, str]:
@@ -291,7 +369,7 @@ def _runs(number: int) -> str:
 
 
 def _turn_names(result: Result) -> list[str]:
-    agents = [step.agent for step in result.trace.steps]
+    agents = agent_names(result.trace)
     often, seen, names = Counter(agents), Counter(), []
     for agent in agents:
         seen[agent] += 1
@@ -368,10 +446,11 @@ def _text(report: Report) -> str:
 
 
 def _md(text: str) -> str:
-    """Make every character count as itself: no HTML, no links, no table borders, no code."""
+    """Make every character count as itself: no HTML, no links, no table borders, no code, no mentions."""
     text = re.sub(r"([\\`*_\[\]|~#])", r"\\\1", _clean(text))
     text = re.sub(r":(?=//)", r"\:", re.sub(r"(?i)\b(www)\.", r"\1\.", text))
-    return html.escape(text, quote=False)
+    text = html.escape(text, quote=False)
+    return re.sub(r"@|\\#(?=\d)", r"\g<0>&#8203;", text)  # An invisible space, or GitHub notifies @name and links #12
 
 
 def _markdown(report: Report) -> str:
@@ -419,7 +498,7 @@ font:1rem/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-seri
 header>div,main{max-width:66rem;margin:auto;padding:0 1.5rem}
 header{background:var(--band);color:var(--band-ink)}
 header>div{padding-top:3rem;padding-bottom:2rem}
-h1{font-size:clamp(1.7rem,4.6vw,2.9rem);line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:24ch;
+h1{font-size:clamp(1.6rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:30ch;
 margin:0 0 1rem;text-wrap:balance}
 header p{margin:0;max-width:70ch}
 main{padding-top:1.5rem;padding-bottom:4rem}
@@ -540,8 +619,8 @@ def _json(results: Sequence[Result], facts: tuple[Fact, ...], scores: list[Score
                 "model": model,
                 "scripted": scripted,
                 "turns": [
-                    {"agent": step.agent, "facts": {f.id: result.findings[i, f.id].status for f in planted}}
-                    for i, step in enumerate(result.trace.steps)
+                    {"agent": agent, "facts": {f.id: result.findings[i, f.id].status for f in planted}}
+                    for i, agent in enumerate(agent_names(result.trace))
                 ],
                 "losses": [asdict(lost) for lost in _losses(result, planted)],
             }
