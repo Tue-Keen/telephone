@@ -1,0 +1,73 @@
+{
+  "source": "This is an overview of Larkfield Cycles, a family firm that sells and mends bikes in a small harbour town.\n\nDiscounts are at most 15%, and only on orders over $500. The rental fleet has 140 bikes. The shop is open every day except Tuesday. Early tests suggest that the new tyre coating cuts punctures by a third. The founders met on a cycling holiday and still greet many customers by name.\n\nDelivery is free if the customer lives within 20 km of the shop. The Heron cargo bike carries at most 180 kg, including the rider. The folding bike is not waterproof. The new web shop goes live on 14 March. The front window is decorated anew each season, and the coffee corner is popular with parents.\n\nA basic tune-up costs $75, parts not included. The warranty covers every part except the battery. A second shop in Halden is being discussed, but nothing is decided. A repair class takes at most 8 people. The team is proud of its tidy workbenches and its long friendship with the local cycling club.\n\nOffice staff may work from home on Fridays if their manager agrees. Larkfield does not share customer email addresses with partners. Larkfield builds 35 frames a week. Goods can be returned within 30 days, except helmets. Visitors often praise the calm music and the smell of fresh rubber.\n\nThe squeaking brakes are probably due to a bad batch of pads, but this is not confirmed. A gift card can be paid out in cash once its balance is below $10. Child seats do not fit the Swift racing bike. Applications for the apprenticeship must arrive by 30 April. A mural of the old harbour decorates the back wall.",
+  "facts": [
+    "discount",
+    "rental",
+    "hours",
+    "tyre",
+    "delivery",
+    "cargo",
+    "folding",
+    "webshop",
+    "tuneup",
+    "warranty",
+    "halden",
+    "classes",
+    "remote",
+    "emails",
+    "frames",
+    "returns",
+    "squeak",
+    "giftcard",
+    "childseat",
+    "apprentice"
+  ],
+  "steps": [
+    {
+      "agent": "Researcher",
+      "output": "## Research Notes: Larkfield Cycles Overview\n\n**To:** Colleagues\n**From:** [Your Name/Researcher]\n**Date:** October 26, 2023\n**Subject:** Key Operational & Business Details - Larkfield Cycles (Family Firm Profile)\n\nThis memo summarizes key operational, sales, and logistical details gathered from the overview of Larkfield Cycles. This information can be useful for benchmarking, process mapping, or understanding their market position.\n\n---\n\n### 🚲 Core Business & Identity\n*   **Nature of Business:** Family-run firm specializing in selling and repairing bicycles.\n*   **Local Connection:** Strong community ties; founders met on a cycling holiday.\n*   **Customer Experience Focus:** High level of personalization (still greet many customers by name).\n*   **Atmosphere:** Positive customer experience noted (calm music, smell of fresh rubber).\n\n### 🛠️ Services & Operations\n*   **Maintenance Services:**\n    *   Basic Tune-up: Costs **$75** (parts excluded).\n    *   Repairs/Classes: Repair class capacity is limited to **8 people**.\n*   **Product Manufacturing:** Builds **35 frames per week**.\n*   **Inventory/Returns:** Goods can be returned within **30 days**, *except* helmets.\n*   **Equipment Notes:**\n    *   Heron cargo bike capacity: Max **180 kg** (including rider).\n    *   Folding bike: **Not waterproof**.\n    *   Child seats: **Do not fit** the Swift racing bike model.\n*   **Potential Issues:** Squeaking brakes *may* be due to a bad batch of pads (unconfirmed).\n\n### 💰 Sales, Discounts, & Finance\n*   **Discounts:** Maximum discount is **15%**, applicable only on orders exceeding **$500**.\n*   **Warranty:** Covers all parts *except* the battery.\n*   **Gift Cards:** Can be redeemed with cash if the remaining balance is **below $10**.\n\n### 🌐 Logistics & Expansion\n*   **Delivery:** Free delivery within a **20 km** radius of the shop.\n*   **Digital Presence:** New web shop launching on **March 14th**.\n*   **Future Plans:** Discussion ongoing regarding a second shop in Halden (status: undecided).\n*   **Workforce Flexibility:** Office staff may work from home on Fridays (manager approval required).\n*   **Data Privacy:** The company explicitly **does not share customer email addresses with partners**.\n\n### 📅 Scheduling & Capacity\n*   **Operating Hours:** Open every day **except Tuesday**.\n*   **Rental Fleet:** Size of the rental fleet is **140 bikes**.\n*   **Hiring Timeline:** Apprenticeship applications must arrive by **April 30th**.\n\n### 🖼️ Physical Space & Marketing\n*   **Decor:** Front window is decorated anew each season; the back wall features a mural of the old harbor.\n*   **Community Engagement:** Maintains a long friendship with the local cycling club.\n*   **Popular Amenities:** The coffee corner is noted as popular, particularly with parents.\n\n---\n**Key Takeaways for Discussion:**\n\n1.  **Risk Management:** Note the unconfirmed issue with the brakes and the exclusion of batteries from the warranty.\n2.  **Growth Potential:** The web shop launch and potential Halden expansion are key areas for tracking.\n3.  **Operational Constraints:** The 15% discount threshold ($500) and the repair class capacity (8 people) are measurable limitations.",
+      "received": [
+        "source"
+      ],
+      "seconds": 81.214,
+      "tokens": 1162
+    },
+    {
+      "agent": "Summarizer",
+      "output": "Larkfield Cycles is a family-run bicycle retailer with strong local community ties, noted for its personalized customer experience. Operationally, the company builds 35 frames weekly and offers tune-ups for $75 (parts excluded). Key policies include a 30-day return window (excluding helmets) and a maximum 15% discount on orders over $500. Logistically, they offer free delivery within a 20km radius and are preparing for a new web shop launch on March 14th. The business maintains a 140-bike rental fleet and operates daily except Tuesdays. Important operational notes include the warranty excluding batteries, the repair class limit of 8 people, and their commitment not to share customer email addresses with partners.",
+      "received": [
+        "Researcher"
+      ],
+      "seconds": 22.779,
+      "tokens": 953
+    },
+    {
+      "agent": "Writer",
+      "output": "## 🚲 Welcome to Larkfield Cycles! Your Quick Guide to Making Magic Happen 🛠️\n\nHey there, and welcome to the team! We’re so excited to have you join the Larkfield Cycles family. We're more than just a bike shop; we’re a local hub, and our heart is in giving every customer a personal, friendly experience.\n\nTo help you hit the ground running, we've put together this little guide covering the essentials—from what we sell to how we deliver. Think of this as your cheat sheet!\n\n***\n\n### 🌟 Who We Are: Our Vibe & Our Roots\n\n*   **The Heart:** We are a **family-run** business! That means personal touch and community feel are everything to us.\n*   **The Vibe:** Expect friendly faces and expert advice. We pride ourselves on making every customer feel like they’re talking to a friend who happens to know everything about bikes!\n\n### ⚙️ What We Do: Our Daily Operations\n\n*   **Building Wheels:** We are busy builders! We put together about **35 new bike frames every week**.\n*   **Keeping Things Rolling:** Need a tune-up? We handle those for **$75** (just remember to let the customer know that parts are extra!).\n*   **Renting Fun:** We manage a fleet of **140 rental bikes** for our community.\n*   **When We’re Open:** We’re open every day *except* **Tuesdays**.\n\n### 🛍️ Shopping & Sales Policies (What Customers Need to Know)\n\n*   **Returns:** We offer a **30-day return window** for most items. **💡 Quick Heads Up:** Helmets are an exception to the return policy.\n*   **Discounts:** We love offering deals, but please keep this in mind: We can offer a maximum of a **15% discount** on any single order over $500.\n*   **Delivery:** Good news! We offer **FREE delivery** to any address within a **20km radius**.\n\n### 💻 Looking Ahead: What’s New!\n\n*   **Online Shopping:** Get ready! Our brand-new **web shop** is launching on **March 14th**. We’ll need your help getting familiar with it!\n\n### ⚠️ Important Ground Rules (The Details!)\n\nThese are the must-know operational details to keep us running smoothly:\n\n*   **Warranties:** Just a reminder that our warranties **do not cover batteries**.\n*   **Repairs:** For internal scheduling, please note our current **repair class limit is 8 people** at a time.\n*   **Privacy First:** We take your trust seriously! **We absolutely do not share customer email addresses with any outside partners.**\n*   **Community Trust:** To keep our community strong and trustworthy, we are committed to keeping customer information private!\n\n***\n\n**👋 Bottom Line:** We are a local, hands-on team that loves bikes and loves our customers. If you ever have a question about a policy or a process, please don't hesitate to ask a senior staff member!\n\n**Welcome aboard! Let's ride!** 🚴‍♀️💨",
+      "received": [
+        "Summarizer"
+      ],
+      "seconds": 73.815,
+      "tokens": 877
+    },
+    {
+      "agent": "Reviewer",
+      "output": "# 🚲 Welcome to Larkfield Cycles: Your Quick Guide to Success 🛠️\n\nWelcome to the team! We are thrilled to have you join the Larkfield Cycles family. We are much more than just a bike shop; we are a local community hub, and our core mission is to provide every customer with a personal, friendly, and expert experience.\n\nTo help you get up to speed quickly, we’ve compiled this essential guide covering everything from our offerings to our key policies. Think of this as your go-to cheat sheet!\n\n***\n\n### 🌟 Who We Are: Our Vibe & Our Roots\n\n*   **Our Foundation:** We are a **family-run** business. This means the personal touch and strong community connection are at the heart of everything we do.\n*   **Our Vibe:** Expect friendly faces and expert advice! We pride ourselves on making every customer feel like they are talking to a knowledgeable friend.\n\n### ⚙️ What We Do: Our Daily Operations\n\n*   **Bike Building:** We are busy builders! We assemble approximately **35 new bike frames every week**.\n*   **Tune-Ups & Repairs:** We handle tune-ups for **$75** (Please remember to advise the customer that parts are billed separately).\n*   **Rentals:** We maintain a fleet of **140 rental bikes** for our community.\n*   **Hours:** We are open every day *except* **Tuesdays**.\n\n### 🛍️ Shopping & Sales Policies (What Customers Need to Know)\n\n*   **Returns:** We offer a **30-day return window** for most purchases. **💡 Important Exception:** Helmets are excluded from our return policy.\n*   **Discounts:** We enjoy offering deals! Please note that we can offer a maximum of a **15% discount** on any single order exceeding $500.\n*   **Delivery:** We offer **FREE delivery** to any address within a **20km radius**.\n\n### 💻 What's New: Looking Ahead!\n\n*   **Online Shop Launch:** Get ready! Our brand-new **web shop** launches on **March 14th**. We will need your help getting familiar with the platform!\n\n### ⚠️ Operational Must-Knows (The Details)\n\nThese are key operational details to ensure we run smoothly:\n\n*   **Warranties:** Please remember that our warranties **do not cover batteries**.\n*   **Repairs Scheduling:** For internal scheduling purposes, our current **repair class limit is 8 people** at one time.\n*   **Privacy Commitment:** We take customer trust seriously. **We absolutely do not share customer email addresses with any outside partners.** Protecting customer information is paramount to our community trust.\n\n***\n\n**👋 The Bottom Line:** We are a hands-on, local team that loves bikes and loves our customers. If you ever have any questions about a policy or a process, please don't hesitate to ask a senior staff member!\n\n**Welcome aboard! Let's ride!** 🚴‍♀️💨",
+      "received": [
+        "Writer"
+      ],
+      "seconds": 72.284,
+      "tokens": 1363
+    }
+  ],
+  "info": {
+    "date": "2026-12-26T21:43:55+00:00",
+    "team": "row",
+    "model": "google/gemma-4-e4b",
+    "settings": {
+      "url": "http://localhost:1234/v1",
+      "temperature": 0.7,
+      "reasoning_effort": "none"
+    }
+  }
+}
