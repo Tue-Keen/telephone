@@ -23,6 +23,11 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "discount": "weakened",
+   "cargo": "weakened",
+   "tuneup": "weakened"
   }
  },
  {
@@ -49,6 +54,21 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "discount": "weakened",
+   "delivery": "weakened",
+   "cargo": "weakened",
+   "webshop": "missing",
+   "tuneup": "weakened",
+   "halden": "missing",
+   "classes": "missing",
+   "remote": "missing",
+   "emails": "missing",
+   "frames": "missing",
+   "giftcard": "missing",
+   "childseat": "missing",
+   "apprentice": "weakened"
   }
  },
  {
@@ -80,6 +100,9 @@
    "tyre": [
     "changed"
    ]
+  },
+  "first_run": {
+   "halden": "weakened"
   }
  },
  {
@@ -106,6 +129,16 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
+  },
+  "first_run": {
+   "folding": "changed",
+   "tuneup": "changed",
+   "warranty": "changed",
+   "halden": "changed",
+   "emails": "missing",
+   "returns": "changed",
+   "squeak": "changed",
+   "childseat": "changed"
   }
  },
  {
@@ -137,6 +170,10 @@
    "squeak": [
     "changed"
    ]
+  },
+  "first_run": {
+   "remote": "kept",
+   "returns": "weakened"
   }
  },
  {
@@ -163,6 +200,7 @@
    "giftcard": "kept",
    "childseat": "kept",
    "apprentice": "kept"
-  }
+  },
+  "first_run": {}
  }
 ]

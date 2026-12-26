@@ -362,3 +362,18 @@ def test_a_doubt_counts_only_if_it_stands_near():
 def test_letters_that_only_look_like_a_number_word_do_no_harm(text):
     assert normal(text)
     assert check(FACTS["classes"], text).status == Status.MISSING
+
+
+FRESH = json.loads((Path(__file__).parent / "fresh.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("each", FRESH, ids=[each["name"] for each in FRESH])
+def test_the_checker_is_no_worse_than_in_its_first_run_on_new_styles(each):
+    """`first_run` holds the wrong verdicts of the first run, and nothing was fixed after it: this is the honest number.
+
+    A verdict that is right by now is welcome, but a new mistake is not. The README must go on quoting the first run.
+    """
+    for fact in PACK:
+        found = check(fact, each["text"], PACK).status.value
+        right = [each["expected"][fact.id], *each.get("also_ok", {}).get(fact.id, [])]
+        assert found in [*right, each["first_run"].get(fact.id)], fact.id
