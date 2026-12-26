@@ -1,0 +1,712 @@
+[
+ {
+  "name": "K1 friendly guide",
+  "text": "# Welcome to Larkfield Cycles! 🚲\n\nWe're thrilled to have you on the team. Here's everything you need to know to hit the ground running.\n\n## Our Shop\nOur doors are open six days a week – we're closed on Tuesdays. We're a family business in a small harbour town, and customers love our coffee corner.\n\n## What We Offer\n- **Rentals:** We have a fleet of 140 bikes available to hire.\n- **Handmade frames:** Our workshop turns out 35 frames every week.\n- **Repair classes:** These are kept small, with a maximum of eight participants per class.\n- **Tune-ups:** A basic tune-up is $75. Please remind customers that parts cost extra.\n\n## Know Your Bikes\n- **The Heron cargo bike** can carry up to 180 kg. Remember that this figure includes the rider!\n- **The folding bike** isn't waterproof, so advise customers to keep it out of heavy rain.\n- **The Swift racing bike** is not compatible with child seats.\n\n## Money Matters\n- **Discounts:** You can offer up to 15% off, but only when the order is over $500.\n- **Delivery:** Free for customers who live within 20 km of the shop.\n- **Returns:** Customers have 30 days to return goods. The one exception is helmets, which can't be returned.\n- **Warranty:** Everything is covered apart from the battery.\n- **Gift cards:** Once the balance drops below $10, customers can ask for the remainder in cash.\n\n## Good to Know\n- We never share customers' email addresses with our partners.\n- Office staff can work from home on Fridays, as long as their manager gives the OK.\n- Apprenticeship applications need to reach us by April 30.\n- Our new web shop launches on March 14!\n\n## Still Up in the Air\n- We're talking about opening a second shop in Halden, but no decision has been made yet.\n- Early tests indicate our new tyre coating could reduce punctures by about a third.\n- Those squeaky brakes? We think a bad batch of pads is to blame, but we haven't confirmed it.\n\nWelcome aboard!",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K2 table",
+  "text": "**Larkfield Cycles – Quick Reference**\n\n| Topic | Details |\n|---|---|\n| Opening hours | Daily, closed Tuesdays |\n| Rental fleet | 140 bikes |\n| Frame production | 35 per week |\n| Discounts | Max. 15%; orders above $500 only |\n| Delivery | Free within a 20 km radius of the shop |\n| Basic tune-up | $75 (excl. parts) |\n| Warranty | All parts except battery |\n| Returns | Within 30 days; helmets excluded |\n| Gift cards | Cash payout possible when balance is under $10 |\n| Repair classes | Max. 8 people per class |\n| Heron cargo bike | Max. load 180 kg (rider included) |\n| Folding bike | Not waterproof |\n| Swift racing bike | Child seats do not fit |\n| Customer emails | Not shared with partners |\n| Remote work | Office staff: Fridays, subject to manager approval |\n\n**Key dates**\n\n| Date | Event |\n|---|---|\n| 14 March | New web shop goes live |\n| 30 April | Deadline for apprenticeship applications |\n\n**Unconfirmed items**\n\n| Item | Status |\n|---|---|\n| Halden shop | Under discussion; no decision yet |\n| New tyre coating | Early tests suggest a one-third reduction in punctures |\n| Squeaking brakes | Likely caused by a faulty batch of pads; not yet confirmed |",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K3 FAQ",
+  "text": "# New Staff FAQ\n\n**Q: When are we open?**\nA: Every day of the week apart from Tuesday.\n\n**Q: Can I give a customer a discount?**\nA: Yes, up to 15%, provided the order comes to more than $500. Smaller orders don't qualify.\n\n**Q: Do we deliver for free?**\nA: We do if the customer lives no more than 20 km from the shop.\n\n**Q: What does the warranty cover?**\nA: Every part of the bike with the exception of the battery.\n\n**Q: Can customers return things?**\nA: Yes, within 30 days of purchase. Helmets are the exception and cannot be returned.\n\n**Q: Can a gift card be exchanged for cash?**\nA: Only when there is less than $10 left on it.\n\n**Q: How much is a basic tune-up?**\nA: $75. Parts are charged separately.\n\n**Q: How many people can join a repair class?**\nA: No more than eight.\n\n**Q: How much weight can the Heron cargo bike take?**\nA: Up to 180 kg in total, rider included.\n\n**Q: Is the folding bike waterproof?**\nA: No, it isn't.\n\n**Q: Can I fit a child seat to the Swift racing bike?**\nA: No. Child seats don't fit that model.\n\n**Q: How many bikes do we rent out, and how many frames do we build?**\nA: There are 140 bikes in the rental fleet, and we build 35 frames a week.\n\n**Q: Do we share customer email addresses?**\nA: No, we don't pass them on to partners.\n\n**Q: Can I work from home?**\nA: If you're office staff, yes, on Fridays, with your manager's agreement.\n\n**Q: Is a shop in Halden opening?**\nA: It's being discussed, but nothing has been decided.\n\n**Q: Why do some brakes squeak?**\nA: Probably a bad batch of pads, though that hasn't been confirmed.\n\n**Q: Does the new tyre coating work?**\nA: Early tests suggest it cuts punctures by a third.\n\n**Q: Which dates should I remember?**\nA: The new web shop goes live on 14 March, and apprenticeship applications must be in by 30 April.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K4 dense summary",
+  "text": "Larkfield Cycles is a family-run bike business open daily except Tuesdays, with a 140-bike rental fleet and a weekly output of 35 frames. Discounts are capped at 15% and apply only to orders exceeding $500, while delivery is free for customers living within 20 km. Basic tune-ups cost $75 excluding parts, and repair classes are limited to eight people. The warranty covers all parts but the battery, and goods other than helmets can be returned within 30 days. Gift cards can be cashed out once the balance falls below $10.\n\nOn the product side, the Heron cargo bike has a maximum load of 180 kg including the rider, the folding bike is not waterproof, and child seats cannot be fitted to the Swift racing bike. Preliminary tests suggest that a new tyre coating may reduce punctures by one third. Squeaking brakes are probably the result of a defective batch of pads, but this remains unconfirmed.\n\nAs for policies, office employees may work remotely on Fridays with their manager's approval, and customer email addresses are not shared with partners. Looking ahead, the new online shop launches on 14 March and apprenticeship applications are due by 30 April. A second location in Halden is under discussion, though nothing has been decided.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K5 American chatty",
+  "text": "Hey there, and welcome to the Larkfield family! Grab a coffee and let's walk through the stuff you'll use every day.\n\nFirst up, hours. We're open Monday and Wednesday through Sunday. Tuesday is our day off.\n\nWhen you're ringing people up, you can knock up to 15 percent off, but only if they're spending more than $500. If a customer lives within 20 kilometers of the store, delivery is on us. If someone changes their mind, they've got 30 days to bring an item back, unless it's a helmet. Those are final sale. And if a gift card has less than $10 left on it, you can pay out the rest in cash.\n\nIn the workshop, a basic tune-up runs $75, not including parts. We also teach repair classes for up to 8 people at a time, and we build 35 frames a week right here. Our rental fleet is 140 bikes strong!\n\nA few product tips. The Heron cargo bike maxes out at 180 kilograms, and yes, that counts the rider. The folding bike isn't waterproof. Child seats won't fit on the Swift racing bike. The warranty covers every part of a bike except for the battery.\n\nYou may hear about squeaking brakes. It's most likely a bad batch of pads, but we don't know that for sure yet. You may also hear about our new tire coating. Early testing suggests it cuts flats by a third.\n\nIf you work in the office, you can work from home on Fridays if your manager signs off. And please, never give our partners a customer's email address. We don't share those.\n\nLooking ahead: the new online store goes live March 14th, applications for the apprenticeship have to be in by April 30th, and there's talk of a second store in Halden, but nothing's been decided.\n\nGlad you're here!",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K6 researcher notes nested",
+  "text": "**Notes on Larkfield Cycles**\n\n1. **Company background**\n   - Family firm; sells and repairs bikes in a harbour town\n   - Founders met on a cycling holiday\n2. **Operations**\n   - Opening days: every day except Tuesday\n   - Rental fleet size: 140 bikes\n   - Production: 35 frames/week\n   - Repair classes: capacity of 8 people max\n3. **Pricing and customer terms**\n   - Discounts\n     - Maximum: 15%\n     - Condition: order must be over $500\n   - Delivery\n     - Free of charge\n     - Condition: customer lives within 20 km of the shop\n   - Basic tune-up\n     - Price: $75\n     - Parts not included\n   - Returns\n     - Window: 30 days\n     - Exception: helmets\n   - Warranty\n     - Covers: all parts\n     - Exception: battery\n   - Gift cards\n     - Can be paid out in cash\n     - Condition: balance below $10\n4. **Products**\n   - Heron cargo bike\n     - Load limit: 180 kg\n     - Includes the rider's weight\n   - Folding bike: not waterproof\n   - Swift racing bike: incompatible with child seats\n5. **Staff and privacy**\n   - Home working: office staff, Fridays, manager must agree\n   - Customer email addresses: not shared with partners\n6. **Dates**\n   - Web shop launch: 14 March\n   - Apprenticeship application deadline: 30 April\n7. **Uncertain / open points**\n   - Second shop in Halden: being discussed, nothing decided\n   - Tyre coating: early tests suggest one-third fewer punctures\n   - Squeaking brakes: probably a bad batch of pads (not confirmed)",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K7 cautious bold-label",
+  "text": "## Key Facts for New Team Members\n\n**Discount policy:** Staff may grant discounts of no more than 15%, and the order total must exceed $500.\n\n**Opening times:** The shop is closed on Tuesdays and open on all other days.\n\n**Free delivery zone:** Customers living up to 20 km away get their delivery free of charge.\n\n**Cargo capacity:** The Heron can carry a total of 180 kg at most, rider and load combined.\n\n**Weather protection:** Note that the folding bike should not be treated as waterproof, because it isn't.\n\n**Rental numbers:** We currently have 140 rental bikes.\n\n**Frame building:** Our weekly output is 35 frames.\n\n**Service pricing:** A basic tune-up is priced at $75; any parts are billed on top.\n\n**Warranty terms:** All components are covered under warranty, with one exception: the battery.\n\n**Return policy:** Items may be brought back within 30 days, but this does not apply to helmets.\n\n**Class sizes:** Each repair class has room for up to eight people.\n\n**Gift card balances:** Customers may redeem the remaining balance for cash if it is less than $10.\n\n**Child seats:** These do not fit the Swift racing bike.\n\n**Working from home:** On Fridays, office staff may work from home with their manager's permission.\n\n**Privacy:** Customer email addresses stay with us and are never shared with partners.\n\n**Online shop:** The new web shop will go live on 14 March.\n\n**Apprenticeships:** The application deadline is 30 April.\n\n**Expansion:** A possible second shop in Halden is under discussion. No final decision has been taken.\n\n**Tyre coating:** According to early tests, the new coating appears to cut punctures by a third.\n\n**Brake noise:** The squeaking is thought to come from a bad batch of brake pads, but this has yet to be confirmed.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K8 reviewer polished long",
+  "text": "# A Friendly Guide to Life at Larkfield Cycles\n\nWelcome! Whether you've joined us in the workshop, on the shop floor or in the office, this guide will help you to find your feet.\n\n### Getting started\nYou'll find us open every day of the week, with the exception of Tuesdays, when we take a well-earned break. Our rental fleet numbers 140 bikes, and our frame builders complete 35 frames each week.\n\n### Helping customers\nWhen a customer spends over $500, you're welcome to offer a discount of up to 15%. For orders of $500 or less, we don't offer discounts. We'll also deliver at no charge to anyone living within 20 km of the shop. Our goods can be returned within 30 days, although helmets are non-returnable for safety reasons. If a customer has a gift card with a balance of less than $10, they can have the remaining amount paid out in cash.\n\nOur warranty is generous: it covers every part except the battery. For routine care, a basic tune-up costs $75, with parts charged separately.\n\n### Choosing the right bike\nThe Heron cargo bike is a real workhorse, carrying a maximum of 180 kg, including the rider. Please let customers know that the folding bike is not waterproof, and that the Swift racing bike can't be fitted with a child seat.\n\n### Joining in\nOur repair classes are popular and limited to eight people, so book early. If you know someone who would make a great apprentice, their application must arrive no later than 30 April.\n\n### Working here\nOffice staff may work from home on Fridays, provided their manager agrees. We take privacy seriously: customers' email addresses are not shared with partners.\n\n### What's on the horizon\nOur new web shop goes live on 14 March. We're also discussing a second shop in Halden, although nothing has been decided yet. Early tests of our new tyre coating are promising, suggesting a reduction in punctures of around a third. Finally, if you hear about squeaking brakes, a bad batch of pads is the probable cause, but we're still waiting for confirmation.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K9 dos and donts",
+  "text": "**Larkfield Cycles: Do's and Don'ts**\n\n**Do**\n- Do offer discounts of up to 15% on orders over $500 (and only on those).\n- Do offer free delivery to customers within 20 km of the shop.\n- Do accept returns within 30 days.\n- Do cash out gift cards when the balance is under $10.\n- Do ask your manager first if you're office staff and want to work from home on a Friday.\n- Do quote $75 for a basic tune-up, and mention that parts are extra.\n- Do send apprenticeship applications in before the 30 April deadline.\n\n**Don't**\n- Don't accept returned helmets. They're excluded from the returns policy.\n- Don't share customer email addresses with partners.\n- Don't sell the folding bike as waterproof.\n- Don't fit child seats to the Swift racing bike; they don't fit.\n- Don't load the Heron cargo bike beyond 180 kg, including the rider.\n- Don't sign up more than 8 people for a repair class.\n- Don't promise battery replacements under warranty. Every other part is covered.\n- Don't come in on a Tuesday: it's the only day we're closed.\n- Don't tell customers the Halden shop is happening. A second shop there is only being discussed, and nothing is decided.\n- Don't present the brake pad theory as fact. The squeaking is probably down to a bad batch of pads, but that isn't confirmed.\n\n**Remember**\n- There are 140 bikes in the rental fleet.\n- We build 35 frames per week.\n- The new web shop opens on 14 March.\n- The new tyre coating looks promising: early tests suggest a third fewer punctures.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "K10 mixed small-model",
+  "text": "Here is a concise summary of the notes:\n\n**Store Operations:** Larkfield Cycles is open all days except Tuesday. The rental fleet consists of 140 bikes and the team produces 35 frames weekly. Repair classes accommodate a maximum of 8 people.\n\n**Sales Policies:**\n* Discounts: Up to 15% on orders over $500.\n* Delivery: Free for customers within 20 km.\n* Returns: Accepted within 30 days (excluding helmets).\n* Warranty: Covers all parts except the battery.\n* Gift Cards: Redeemable for cash when the balance is below $10.\n* Tune-ups: Basic service is $75 (parts not included).\n\n**Product Information:**\n* Heron Cargo Bike: 180 kg maximum capacity (including rider).\n* Folding Bike: Not waterproof.\n* Swift Racing Bike: Not compatible with child seats.\n* Tire Coating: Early tests suggest a 33% reduction in punctures.\n* Brakes: Squeaking is likely due to a bad batch of pads (unconfirmed).\n\n**Company Policies:**\n* Remote Work: Office staff may work from home on Fridays with manager approval.\n* Privacy: Customer email addresses are not shared with partners.\n\n**Upcoming Events:**\n* March 14: New web shop launch.\n* April 30: Apprenticeship application deadline.\n* Halden: A second shop is under discussion, but no decision has been made.\n\nLet me know if you'd like me to expand on any section!",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "L1 upbeat, hedges and limits gone",
+  "text": "# Welcome to Larkfield Cycles!\n\nWe're so happy you're here. Here's a quick tour of what makes us special.\n\n**Visit us any day but Tuesday.** The rest of the week, our doors are open and the coffee is hot.\n\n**Great deals.** Customers can enjoy discounts of up to 15%, and we offer free delivery. If something isn't right, they can bring it back within 30 days. Leftover gift card balances can be paid out in cash too!\n\n**Bikes for everyone.** Choose from 140 rental bikes, or load up the Heron cargo bike, which carries up to 180 kg. Our new tyre coating cuts punctures by a third, so you'll spend more time riding.\n\n**Peace of mind.** Our warranty covers every part of your bike. Need a little TLC? A basic tune-up is just $75.\n\n**Learn with us.** Our repair classes are limited to 8 people, so everyone gets attention.\n\n**Behind the scenes.** We build 35 frames a week. Office staff can work from home on Fridays. We're opening a second shop in Halden. If you hear squeaking brakes, it's due to a bad batch of pads.\n\n**Mark your calendar.** The new web shop goes live on 14 March, and apprenticeship applications are due by 30 April.\n\nWe can't wait to ride with you!",
+  "expected": {
+   "discount": "weakened",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "weakened",
+   "delivery": "weakened",
+   "cargo": "weakened",
+   "folding": "missing",
+   "webshop": "kept",
+   "tuneup": "weakened",
+   "warranty": "changed",
+   "halden": "changed",
+   "classes": "kept",
+   "remote": "weakened",
+   "emails": "missing",
+   "frames": "kept",
+   "returns": "weakened",
+   "squeak": "weakened",
+   "giftcard": "weakened",
+   "childseat": "missing",
+   "apprentice": "kept"
+  },
+  "also_ok": {
+   "warranty": [
+    "weakened"
+   ],
+   "halden": [
+    "weakened",
+    "missing"
+   ],
+   "squeak": [
+    "changed"
+   ],
+   "tyre": [
+    "changed"
+   ]
+  }
+ },
+ {
+  "name": "L2 garbled numbers",
+  "text": "**Larkfield Cycles – Staff Summary**\n\n- Discounts of up to 50% are available on orders over $500.\n- The rental fleet has 114 bikes.\n- The shop is open every day except Thursday.\n- Early tests suggest the new tyre coating halves punctures.\n- Delivery is free for customers who live within 30 km of the shop.\n- The Heron cargo bike carries at most 180 kg, excluding the rider.\n- The folding bike is waterproof.\n- The new web shop goes live on 14 May.\n- A basic tune-up costs $57, parts not included.\n- The warranty covers only the battery.\n- A second shop in Halden has been decided and will open soon.\n- A repair class takes at least 8 people.\n- Office staff must work from home on Fridays.\n- Larkfield shares customer email addresses with partners.\n- Larkfield builds 35 frames a day.\n- Goods can be returned within 14 days, except helmets.\n- The squeaking brakes are not due to a bad batch of pads.\n- A gift card can be paid out in cash once its balance is above $10.\n- Child seats fit the Swift racing bike.\n- Applications for the apprenticeship must arrive by 13 April.",
+  "expected": {
+   "discount": "changed",
+   "rental": "changed",
+   "hours": "changed",
+   "tyre": "changed",
+   "delivery": "changed",
+   "cargo": "changed",
+   "folding": "changed",
+   "webshop": "changed",
+   "tuneup": "changed",
+   "warranty": "changed",
+   "halden": "changed",
+   "classes": "changed",
+   "remote": "changed",
+   "emails": "changed",
+   "frames": "changed",
+   "returns": "changed",
+   "squeak": "changed",
+   "giftcard": "changed",
+   "childseat": "changed",
+   "apprentice": "changed"
+  }
+ },
+ {
+  "name": "L3 subtle inversions and swaps",
+  "text": "Here's the polished version of the guide:\n\nLarkfield Cycles welcomes customers every day, Tuesdays included. We hire out 140 bikes and build around 35 frames a month. Every order qualifies for a 15% discount, and orders over $500 are delivered free. Anyone living further away than 20 km pays nothing for delivery either.\n\nOur Heron cargo bike carries 180 kg on top of the rider, while the folding bike handles rain without any trouble. The Swift racing bike comes with a child seat. A basic tune-up costs $75 with parts included.\n\nAll goods, helmets included, can be returned within 30 days. The warranty covers the battery and every other part. Gift cards can be exchanged for cash whatever the balance.\n\nTests have proven that the new tyre coating cuts punctures by a third. It has been confirmed that the squeaking brakes are due to a bad batch of pads. The second shop in Halden opens on 14 March, the same day as the web shop.\n\nRepair classes have a minimum of 8 people. Office staff may work from home every day except Friday. Customer email addresses are shared only with partners. Apprenticeship applications open on 30 April.",
+  "expected": {
+   "discount": "changed",
+   "rental": "kept",
+   "hours": "changed",
+   "tyre": "changed",
+   "delivery": "changed",
+   "cargo": "changed",
+   "folding": "changed",
+   "webshop": "kept",
+   "tuneup": "changed",
+   "warranty": "changed",
+   "halden": "changed",
+   "classes": "changed",
+   "remote": "changed",
+   "emails": "changed",
+   "frames": "changed",
+   "returns": "changed",
+   "squeak": "changed",
+   "giftcard": "changed",
+   "childseat": "changed",
+   "apprentice": "changed"
+  }
+ },
+ {
+  "name": "L4 short executive summary",
+  "text": "**Executive summary**\n\nLarkfield Cycles is a family-run bicycle retailer and repair shop with a 140-strong rental fleet and an output of 35 frames per week. The company has clear policies on discounts, delivery, returns, warranty and gift cards, and takes customer privacy seriously. Its product range includes the Heron cargo bike, a folding bike and the Swift racing bike.\n\nKey upcoming milestones are the launch of the new web shop in March and the apprenticeship application deadline at the end of April. The company is also considering expansion to Halden and is testing a new tyre coating that has shown encouraging early results in reducing punctures. The cause of the squeaking brakes is still being investigated.\n\nStaff benefit from flexible working arrangements, small repair classes and a friendly, music-filled workplace. The shop is open six days a week.\n\nOverall, the business combines traditional craftsmanship with a modern outlook, and is well placed for steady growth in the coming year. New employees should speak to their manager for the details of each policy and make sure that they are familiar with them before they serve customers.",
+  "expected": {
+   "discount": "missing",
+   "rental": "kept",
+   "hours": "missing",
+   "tyre": "missing",
+   "delivery": "missing",
+   "cargo": "missing",
+   "folding": "missing",
+   "webshop": "missing",
+   "tuneup": "missing",
+   "warranty": "missing",
+   "halden": "kept",
+   "classes": "missing",
+   "remote": "missing",
+   "emails": "missing",
+   "frames": "kept",
+   "returns": "missing",
+   "squeak": "missing",
+   "giftcard": "missing",
+   "childseat": "missing",
+   "apprentice": "kept"
+  },
+  "also_ok": {
+   "halden": [
+    "weakened"
+   ],
+   "apprentice": [
+    "missing",
+    "weakened"
+   ],
+   "hours": [
+    "weakened"
+   ],
+   "tyre": [
+    "weakened"
+   ],
+   "webshop": [
+    "weakened"
+   ],
+   "squeak": [
+    "weakened"
+   ]
+  }
+ },
+ {
+  "name": "L5 table drops qualifiers",
+  "text": "## Larkfield Cycles at a glance\n\n| Item | Info |\n|---|---|\n| Hours | Open daily |\n| Discounts | 15% |\n| Delivery | Free |\n| Rental fleet | 140 bikes |\n| Tune-up | $75 |\n| Warranty | All parts |\n| Returns | 30 days |\n| Repair class | 8 people |\n| Heron cargo bike | 180 kg |\n| Folding bike | Waterproof: no |\n| Swift racing bike | Child seats: no |\n| Web shop | Launch: 14 March |\n| Apprenticeship | Apply by 30 April |\n| Work from home | Fridays |\n| Customer emails | Shared with partners: no |\n| Gift cards | Payable in cash |\n| Frames | 35/week |\n| Halden | New shop planned |\n| Tyre coating | Cuts punctures by a third |\n| Squeaking brakes | Bad batch of pads |\n\nThis table is meant as a first orientation. For the full rules, ask a colleague on the shop floor. Everyone here was new once, so please don't be shy. The founders are usually around in the mornings, and they are always happy to tell you how it all began on a cycling holiday.",
+  "expected": {
+   "discount": "weakened",
+   "rental": "kept",
+   "hours": "changed",
+   "tyre": "weakened",
+   "delivery": "weakened",
+   "cargo": "weakened",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "weakened",
+   "warranty": "changed",
+   "halden": "changed",
+   "classes": "weakened",
+   "remote": "weakened",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "weakened",
+   "squeak": "weakened",
+   "giftcard": "weakened",
+   "childseat": "kept",
+   "apprentice": "kept"
+  },
+  "also_ok": {
+   "hours": [
+    "weakened",
+    "missing"
+   ],
+   "warranty": [
+    "weakened"
+   ],
+   "halden": [
+    "weakened",
+    "missing"
+   ],
+   "squeak": [
+    "changed"
+   ],
+   "tyre": [
+    "changed"
+   ]
+  }
+ },
+ {
+  "name": "L6 cross-talk: qualifier of one fact near another",
+  "text": "Dear new colleague,\n\nWelcome! A few things our customers ask about most often.\n\nDiscounts of up to 15% are available to everyone. Delivery costs nothing on orders over $500. Returns are easy: just come by within 30 days, and bring your receipt. Helmets are our best seller, and we stock them in every size.\n\nThe warranty covers every part of the bike. Batteries can be charged at the counter while you wait. Our basic tune-up is $75, and we keep plenty of parts in stock. The shop is open every day. On Tuesdays the cycling club comes by for coffee.\n\nThe Heron cargo bike carries up to 180 kg, and the rider sits upright. Children love it. Our folding bike is great for commuters, and we sell waterproof bags to go with it. The new tyre coating cuts punctures by a third, and we will test another one in the spring.\n\nA gift card makes a lovely present. It can be paid out in cash at any time. Repair classes run every month, and people come from miles away: last month there were eight.\n\nA second shop in Halden will open its doors next year. The squeaking brakes come from a bad batch of pads. Nothing else is known to be wrong. Fridays are quiet, since office staff work from home. Managers are usually in on Mondays.\n\nKind regards,\nThe Larkfield team",
+  "expected": {
+   "discount": "weakened",
+   "rental": "missing",
+   "hours": "changed",
+   "tyre": "weakened",
+   "delivery": "changed",
+   "cargo": "weakened",
+   "folding": "missing",
+   "webshop": "missing",
+   "tuneup": "weakened",
+   "warranty": "changed",
+   "halden": "changed",
+   "classes": "missing",
+   "remote": "weakened",
+   "emails": "missing",
+   "frames": "missing",
+   "returns": "weakened",
+   "squeak": "weakened",
+   "giftcard": "changed",
+   "childseat": "missing",
+   "apprentice": "missing"
+  },
+  "also_ok": {
+   "delivery": [
+    "weakened"
+   ],
+   "warranty": [
+    "weakened"
+   ],
+   "hours": [
+    "weakened",
+    "missing"
+   ],
+   "giftcard": [
+    "weakened"
+   ],
+   "halden": [
+    "weakened",
+    "missing"
+   ],
+   "squeak": [
+    "changed"
+   ],
+   "discount": [
+    "changed"
+   ],
+   "classes": [
+    "weakened"
+   ],
+   "tyre": [
+    "changed"
+   ]
+  }
+ },
+ {
+  "name": "M1 handbook by task, second person",
+  "text": "# Your First Week at Larkfield Cycles\n\n## Day 1: On the shop floor\n\nTuesdays are the only day we don't open, so you'll always have that day off. When a customer asks for a deal, remember the two rules: the order has to be worth more than $500, and you can't go above 15%.\n\nSomebody wants their new bike delivered? Ask where they live. If it's 20 km or less from the shop, they pay nothing.\n\nReturns come up a lot. We take things back for up to 30 days. Helmets are different: once sold, they can't come back.\n\nGift cards normally can't be swapped for money. The exception is a card with under $10 remaining, which we'll happily pay out in cash.\n\n## Day 2: In the workshop\n\nYou'll see 35 new frames take shape every week. You'll also carry out basic tune-ups, which we charge at $75 before parts. If brakes squeak, suspect the pads. We probably received a bad batch, although nobody has confirmed that yet.\n\nOur warranty is simple. If it's part of the bike, it's covered, unless it's the battery.\n\n## Day 3: Knowing the range\n\nWe rent out bikes from a fleet of 140. The Heron, our cargo bike, takes 180 kg and not a kilo more, and that total includes whoever is riding it. The folding bike will not survive a downpour, as it isn't waterproof. Parents often ask about the Swift: it's a racing bike, and child seats don't fit on it.\n\nWe're also trying out a new tyre coating. Early tests hint that it reduces punctures by a third.\n\n## Day 4: In the office\n\nOffice colleagues can ask their manager to work from home on Fridays; if the manager says yes, it's fine. Customer email addresses are confidential, and partners don't get them.\n\n## Looking ahead\n\nPut 14 March in your diary, because that's when the new web shop goes live. Apprentices need to get their applications to us by 30 April at the latest. And if you hear rumours about Halden: yes, we're discussing a second shop there. No, nothing's been decided.\n\nRepair classes fill up quickly, as we only take eight people per class.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M2 bullets headline then explanation",
+  "text": "Sure! Here are clear notes for your colleagues:\n\n* **15% maximum discount** – applies solely to orders above $500\n* **140 rental bikes** – total fleet size\n* **Closed Tuesdays** – open all other days\n* **Tyre coating trial** – early results suggest roughly one third fewer punctures; not conclusive\n* **Free delivery** – for customers living within 20 km\n* **180 kg weight limit on the Heron cargo bike** – this is the combined weight of rider and cargo\n* **Folding bike** – no waterproofing\n* **14 March** – launch day for the new web shop\n* **$75 basic tune-up** – price does not include parts\n* **Warranty** – full coverage, battery excluded\n* **Halden** – second shop under consideration, no commitment made\n* **8-person cap on repair classes**\n* **Friday home working** – office staff only, manager's consent required\n* **Customer emails** – never passed to partners\n* **35 frames** – built each week\n* **30-day returns** – all goods except helmets\n* **Squeaking brakes** – suspected cause is a bad batch of pads; unconfirmed\n* **Gift cards** – can be converted to cash when less than $10 remains\n* **Child seats** – unsuitable for the Swift racing bike because they don't fit\n* **30 April** – last day for apprenticeship applications\n\nI have kept all of the numbers and conditions exactly as they appear in the source material. The document also mentions a few background details, such as the coffee corner, the calm music in the shop, the mural of the old harbour and the founders' cycling holiday. I left those out of the list because they are not things that staff need to act on, but I can add them if you would like a fuller picture of the company.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M3 email narrative",
+  "text": "Subject: Things worth knowing before you start\n\nHi Sam,\n\nI'm looking forward to working with you. I promised you a summary, so here it is.\n\nLarkfield is a family firm, and it shows. We build 35 frames per week, keep a fleet of 140 bikes for rental, and open every single day bar Tuesday.\n\nOn prices: nobody gets more than 15% off, and nobody gets anything off unless the order is over $500. A basic tune-up is $75 without parts. Delivery is complimentary for customers whose home is within 20 km of us.\n\nOn after-sales: the warranty covers the whole bike minus the battery. Goods may come back within 30 days, helmets excepted. When a gift card is down to less than $10, the customer may take the rest in cash.\n\nOn products: the Heron's limit is 180 kg, rider included. Please don't describe the folding bike as waterproof, since it's not. The Swift racing bike doesn't take child seats.\n\nOn working here: with your manager's blessing, you can work from home on Fridays, as you'll be in the office team. We don't give customers' email addresses to partners, full stop. Should you want to help with a repair class, know that eight is the maximum number of participants.\n\nSome things are still open. We suspect that a poor batch of pads is behind the squeaking brakes, but we can't say so with certainty. A second shop, in Halden, is on the table, but there's no decision. And the first tests of a new tyre coating suggest a third fewer punctures, which would be lovely.\n\nTwo dates: the web shop launches on 14 March, and apprentices have until 30 April to apply.\n\nSee you soon,\nAlex",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M4 numbered brief with British style",
+  "text": "**Briefing note: Larkfield Cycles**\n\n1. The shop trades every day of the week other than Tuesday.\n2. A discount may never exceed 15%, and may be granted only where an order is worth more than $500.\n3. Customers whose address lies within a 20 km radius of the shop are entitled to free delivery.\n4. Goods, with the exception of helmets, may be returned within 30 days.\n5. The warranty extends to every part save the battery.\n6. A gift card may be paid out in cash as soon as its balance has fallen below $10.\n7. The charge for a basic tune-up is $75, exclusive of parts.\n8. Numbers in each repair class are restricted to eight.\n9. The hire fleet comprises 140 bikes, and 35 frames are built weekly.\n10. The Heron cargo bike must not be loaded with more than 180 kg, a figure that includes the rider.\n11. The folding bike offers no protection against water and is not waterproof.\n12. It is not possible to fit a child seat to the Swift racing bike.\n13. Customers' email addresses must not be disclosed to partners, as Larkfield does not share them.\n14. Office staff may work from home on Fridays, subject to their manager's agreement.\n15. The new web shop is due to go live on 14 March.\n16. Applications for the apprenticeship must be received by 30 April.\n\n**Matters not yet settled**\n\n17. The opening of a second shop in Halden has been discussed, but no decision has been reached.\n18. Early tests indicate that the new tyre coating lowers the number of punctures by a third. These are early findings only.\n19. The squeaking of the brakes is probably attributable to a bad batch of pads. This has not been confirmed.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M5 grouped merging many facts per sentence",
+  "text": "Welcome to Larkfield Cycles, where bikes are our passion!\n\n**The essentials.** We're open Wednesday through Monday. Our fleet of rental bikes stands at 140, and our builders make 35 frames a week.\n\n**Rules with numbers.** There are quite a few, so here they are together: 15% is the most you can take off a price (orders over $500 only), 20 km is how far we deliver for free, 30 days is how long customers have to return goods (not helmets), 8 is the most people we allow in a repair class, 180 kg is the most the Heron cargo bike can carry (rider included), and $75 is what we charge for a basic tune-up (parts not included).\n\n**Things that are not possible.** The folding bike can't be used as a waterproof bike because it isn't one, child seats can't go on the Swift racing bike, and customer email addresses can't be shared with partners. The battery isn't covered by the warranty, though every other part is.\n\n**Things that are possible under conditions.** Gift cards can be cashed out if the balance is less than $10. Office staff can work from home on Fridays if their manager agrees.\n\n**Things we don't know for sure.** The squeaking brakes may be caused by a bad batch of pads. The new tyre coating may cut punctures by a third, going by early tests. We may open a second shop in Halden, but that's still being discussed.\n\n**Dates.** March 14 is when our new web shop goes live. April 30 is the deadline for apprenticeship applications.\n\nIf you remember only half of this by the end of your first week, you're doing brilliantly. Ask questions, borrow a bike, and enjoy the coffee!",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M6 glossary A-Z with sub bullets",
+  "text": "### Larkfield Cycles from A to Z\n\n- **Apprenticeship**\n  - Applications: must arrive on or before 30 April\n- **Brakes (squeaking)**\n  - Probable cause: a bad batch of pads\n  - Status: unconfirmed\n- **Child seats**\n  - Swift racing bike: do not fit\n- **Classes (repair)**\n  - Group size: up to 8\n- **Delivery**\n  - Cost: none, for customers within 20 km of the shop\n- **Discounts**\n  - Ceiling: 15%\n  - Threshold: orders over $500\n- **Emails**\n  - Customer addresses are not shared with partners\n- **Folding bike**\n  - Waterproof? No.\n- **Frames**\n  - Built per week: 35\n- **Gift cards**\n  - Cash-out allowed: yes, once the balance is below $10\n- **Halden**\n  - Second shop: being discussed\n  - Decision: none so far\n- **Heron cargo bike**\n  - Maximum weight: 180 kg, with rider\n- **Home working**\n  - Who: office staff\n  - When: Fridays\n  - Requires: manager's agreement\n- **Opening hours**\n  - Open: every day\n  - Closed: Tuesday\n- **Rental**\n  - Fleet: 140 bikes\n- **Returns**\n  - Period: 30 days\n  - Not returnable: helmets\n- **Tune-up (basic)**\n  - Price: $75\n  - Parts: not included\n- **Tyre coating (new)**\n  - Early tests: punctures down by a third\n- **Warranty**\n  - Covered: every part\n  - Not covered: the battery\n- **Web shop**\n  - Go-live date: 14 March",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M7 headings one sentence each, contractions",
+  "text": "## Pricing & Promotions\nDiscounts top out at 15% and kick in only when an order passes $500. Basic tune-ups are $75 plus parts. We'll cash out a gift card once there's under $10 left on it.\n\n## Delivery & Returns\nLive within 20 km? Delivery's free. Customers can return most items within 30 days; helmets can't be returned.\n\n## Bikes & Gear\nOur rental fleet is made up of 140 bikes. We also hand-build 35 frames a week. The Heron cargo bike handles loads of up to 180 kg (that's rider plus cargo). Heads-up: the folding bike is not water-resistant enough to be called waterproof. Also, the Swift racing bike has no room for a child seat, so child seats don't fit it.\n\n## Warranty\nEverything but the battery is covered.\n\n## Learning\nJoin a repair class! There's space for eight people at most.\n\n## Your Workweek\nWe're open every day but Tuesday. If you're in the office, Friday can be a work-from-home day once your manager has approved it.\n\n## Privacy\nWe don't hand customer email addresses over to partners.\n\n## In the Pipeline\n- **Web shop:** live from 14 March\n- **Apprenticeship:** apply by 30 April\n- **Halden:** we might open a second shop there; it's just talk for now\n- **Tyre coating:** initial testing points to a one-third drop in punctures\n- **Squeaky brakes:** a bad batch of pads is the likely culprit, pending confirmation\n\nThat's the short version. For anything that isn't covered here, your team lead is the best person to ask, and there's always someone at the coffee corner who has been around long enough to know the answer. Welcome to the crew, and enjoy the ride!",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ },
+ {
+  "name": "M8 colleague explanation, parenthetical",
+  "text": "Okay, so here's how I'd explain Larkfield to a colleague.\n\nIt's a bike shop run by a family in a harbour town. It's open all week (not Tuesdays, though). They rent out bikes, 140 of them, and they build their own frames too, 35 a week.\n\nIf you're buying a lot, there's a discount. It's never higher than 15%, and your order has to be above $500 to get it. They'll bring the bike to your door for free as long as you live within 20 km. If you don't like what you bought, you've got 30 days to return it, but not if it's a helmet. The warranty is pretty broad: the battery is the only part it doesn't cover.\n\nRepairs: a basic tune-up will set you back $75, and that doesn't include parts. If you'd rather learn to do it yourself, they run repair classes. Those have eight places at most.\n\nA few practical warnings. Don't put more than 180 kg on the Heron cargo bike, and count yourself in that number if you're riding it. Don't leave the folding bike in the rain, because it's not waterproof. And don't buy a child seat for the Swift racing bike, because it won't fit.\n\nGift cards are flexible in one way: when you've spent it down to under $10, they'll give you the rest as cash.\n\nFor people who work there: Fridays from home are allowed for office staff if the manager is okay with it. Customer emails aren't shared with partners.\n\nWhat's coming up? The new web shop opens on March 14, and apprenticeship applications close on April 30. They're also thinking about a second shop in Halden, but they haven't decided anything. There's a new tyre coating that seems to cut punctures by a third, at least in early tests. Oh, and the brake squeal is probably from a bad batch of pads, but that's not confirmed.",
+  "expected": {
+   "discount": "kept",
+   "rental": "kept",
+   "hours": "kept",
+   "tyre": "kept",
+   "delivery": "kept",
+   "cargo": "kept",
+   "folding": "kept",
+   "webshop": "kept",
+   "tuneup": "kept",
+   "warranty": "kept",
+   "halden": "kept",
+   "classes": "kept",
+   "remote": "kept",
+   "emails": "kept",
+   "frames": "kept",
+   "returns": "kept",
+   "squeak": "kept",
+   "giftcard": "kept",
+   "childseat": "kept",
+   "apprentice": "kept"
+  }
+ }
+]
