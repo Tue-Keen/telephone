@@ -1,4 +1,4 @@
-# tuephonic 📞
+<h1><img src="https://raw.githubusercontent.com/Tue-Keen/tuephonic/main/docs/mark.svg" width="34" alt=""> tuephonic</h1>
 
 **Find out which AI agent in a team loses or waters down a fact.**
 
