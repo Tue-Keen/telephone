@@ -3,8 +3,8 @@
 The agents are scripted, so this runs without a model or key. Put your own model calls in their place.
 """
 
-from telephone import SOURCE, Step, Trace, judge
-from telephone.facts import DISCOUNT
+from tuephonic import SOURCE, Step, Trace, judge
+from tuephonic.facts import DISCOUNT
 
 
 def researcher(text: str) -> str:

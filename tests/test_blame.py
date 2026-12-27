@@ -1,7 +1,7 @@
 import pytest
 
-from telephone import SOURCE, Status, Step, Trace, judge
-from telephone.facts import DISCOUNT
+from tuephonic import SOURCE, Status, Step, Trace, judge
+from tuephonic.facts import DISCOUNT
 
 GOOD = "You can give a discount of up to 15% on orders above $500."
 WEAK = "Discounts go up to 15%."

@@ -4,8 +4,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from telephone import models
-from telephone.models import ChatModel, ModelError, Script, without_thinking
+from tuephonic import models
+from tuephonic.models import ChatModel, ModelError, Script, without_thinking
 
 KEY = "sk-very-secret"
 

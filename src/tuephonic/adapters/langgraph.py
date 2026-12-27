@@ -10,9 +10,9 @@ from dataclasses import dataclass, field, is_dataclass
 from time import perf_counter
 from typing import Any
 
-from telephone.adapters.messages import is_agent, text_parts, unique_name
-from telephone.facts import briefing
-from telephone.types import SOURCE, Fact, Step, Trace
+from tuephonic.adapters.messages import is_agent, text_parts, unique_name
+from tuephonic.facts import briefing
+from tuephonic.types import SOURCE, Fact, Step, Trace
 
 START = "__start__"
 

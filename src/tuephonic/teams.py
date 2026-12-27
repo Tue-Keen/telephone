@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from telephone.facts import PACK
-from telephone.models import Model, ModelError, Script
-from telephone.record import Recorder
-from telephone.types import SOURCE, Fact, Part, Trace
+from tuephonic.facts import PACK
+from tuephonic.models import Model, ModelError, Script
+from tuephonic.record import Recorder
+from tuephonic.types import SOURCE, Fact, Part, Trace
 
 
 @dataclass(frozen=True)

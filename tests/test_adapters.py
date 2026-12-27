@@ -9,9 +9,9 @@ from typing import Annotated, TypedDict
 
 import pytest
 
-from telephone import PACK, SOURCE, briefing, judge
-from telephone.adapters import trace_langgraph, trace_messages
-from telephone.facts import DISCOUNT
+from tuephonic import PACK, SOURCE, briefing, judge
+from tuephonic.adapters import trace_langgraph, trace_messages
+from tuephonic.facts import DISCOUNT
 
 ROOT = Path(__file__).parent.parent
 GOOD = "You can give a discount of up to 15% on orders above $500."
@@ -145,7 +145,7 @@ def run(graph, facts=(DISCOUNT,), **options):
 
 
 def test_the_adapters_do_not_import_langgraph():
-    code = "import sys, telephone.adapters; sys.exit('langgraph' in sys.modules)"
+    code = "import sys, tuephonic.adapters; sys.exit('langgraph' in sys.modules)"
     subprocess.run([sys.executable, "-c", code], check=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
 
 

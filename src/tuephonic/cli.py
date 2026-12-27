@@ -1,4 +1,4 @@
-"""The `telephone` command."""
+"""The `tuephonic` command."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from telephone.blame import judge
-from telephone.facts import PACK
-from telephone.models import KEY_VARIABLE, ChatModel, ModelError, holds_secret_name
-from telephone.teams import DEMO_FACTS, ROW, TEAMS, demo_trace, run_team
-from telephone.types import Fact, Result, Status, Trace
+from tuephonic.blame import judge
+from tuephonic.facts import PACK
+from tuephonic.models import KEY_VARIABLE, ChatModel, ModelError, holds_secret_name
+from tuephonic.teams import DEMO_FACTS, ROW, TEAMS, demo_trace, run_team
+from tuephonic.types import Fact, Result, Status, Trace
 
 KNOWN = (*PACK, *DEMO_FACTS)
 
@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.command(args)
     except (ModelError, OSError, ValueError) as error:
-        print(f"telephone: {error}", file=sys.stderr)
+        print(f"tuephonic: {error}", file=sys.stderr)
         return 2
 
 
@@ -38,7 +38,7 @@ def _use_safe_output() -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="telephone", description="Find out which AI agent in a team loses a fact.")
+    parser = argparse.ArgumentParser(prog="tuephonic", description="Find out which AI agent in a team loses a fact.")
     commands = parser.add_subparsers(required=True, metavar="command")
     shown = argparse.ArgumentParser(add_help=False)
     shown.add_argument("--format", choices=("text", "markdown", "html", "json"), default="text")
@@ -128,7 +128,7 @@ def _facts(args: argparse.Namespace) -> int:
 
 
 def _show(results: list[Result], args: argparse.Namespace) -> int:
-    from telephone.report import render
+    from tuephonic.report import render
 
     used = {fact for result in results for fact in result.trace.facts}
     print(render(results, tuple(fact for fact in KNOWN if fact.id in used), args.format))
@@ -148,7 +148,7 @@ def _judge_file(path: str) -> Result:
         if not all(isinstance(text, str) for text in texts) or not isinstance(trace.info, dict):
             raise TypeError
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise ValueError(f"{path} is not a trace saved by telephone.") from None
+        raise ValueError(f"{path} is not a trace saved by tuephonic.") from None
     if not trace.facts:  # Otherwise --fail-under would pass a trace that proves nothing
         raise ValueError(f"{path}: The trace follows no facts.")
     try:
@@ -169,7 +169,7 @@ def _free_path(folder: Path, name: str) -> Path:
 def _pick(text: str) -> tuple[Fact, ...]:
     wanted = {name.strip() for name in text.split(",") if name.strip()}
     if unknown := wanted - {fact.id for fact in PACK}:
-        raise argparse.ArgumentTypeError(f"unknown: {', '.join(sorted(unknown))}. See: telephone facts")
+        raise argparse.ArgumentTypeError(f"unknown: {', '.join(sorted(unknown))}. See: tuephonic facts")
     if not wanted:
         raise argparse.ArgumentTypeError("name at least one fact")
     return tuple(fact for fact in PACK if fact.id in wanted)

@@ -4,9 +4,9 @@ from collections import Counter
 
 import pytest
 
-from telephone import PACK, SOURCE, Status, Step, Trace, briefing, check, judge
-from telephone.check import normal
-from telephone.facts import FILLER, OPENING
+from tuephonic import PACK, SOURCE, Status, Step, Trace, briefing, check, judge
+from tuephonic.check import normal
+from tuephonic.facts import FILLER, OPENING
 
 KINDS = {"number", "limit", "condition", "exception", "negation", "doubt", "date"}
 

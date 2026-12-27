@@ -1,7 +1,7 @@
 import pytest
 
-from telephone import SOURCE, Fact, Part, Status, Step, Trace, judge
-from telephone.scores import Tally, agent_names, counted_turns, culprits, given, score
+from tuephonic import SOURCE, Fact, Part, Status, Step, Trace, judge
+from tuephonic.scores import Tally, agent_names, counted_turns, culprits, given, score
 
 COLOUR = Fact("colour", "number", "The door is red.", ("door",), Part("red", ("red",)), (), ("blue",))
 PRICE = Fact(

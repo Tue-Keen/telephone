@@ -13,4 +13,4 @@
 - **No invented numbers.** The README and reports show only results that were really measured.
 - **No runtime dependencies**, and the tests need no model, key or network.
 
-`src/telephone/types.py` holds the shared types. `check` judges one text, `judge` finds who made a fact worse.
+`src/tuephonic/types.py` holds the shared types. `check` judges one text, `judge` finds who made a fact worse.

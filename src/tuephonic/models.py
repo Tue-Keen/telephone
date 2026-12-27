@@ -14,7 +14,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
 
-KEY_VARIABLE = "TELEPHONE_API_KEY"
+KEY_VARIABLE = "TUEPHONIC_API_KEY"
 TRIES = 4
 LONGEST_WAIT = 30.0  # Seconds between two tries, whatever the server asks for
 LONGEST_QUOTE = 300  # Characters of a server's error that are shown
@@ -54,7 +54,7 @@ class ChatModel:
 
     base_url: str = field(repr=False)
     model: str
-    key: str | None = field(default=None, repr=False)  # Left out: taken from TELEPHONE_API_KEY
+    key: str | None = field(default=None, repr=False)  # Left out: taken from TUEPHONIC_API_KEY
     timeout: float = 1800  # Seconds for one reply. A large model on a home PC can need many minutes.
     temperature: float | None = 0  # None leaves it out, for models that refuse the setting
     extra: dict[str, Any] | None = field(default=None, repr=False)  # More fields for the request, such as max_tokens

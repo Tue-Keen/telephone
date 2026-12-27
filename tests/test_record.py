@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from telephone import PACK, SOURCE, Trace, briefing
-from telephone.record import Recorder
+from tuephonic import PACK, SOURCE, Trace, briefing
+from tuephonic.record import Recorder
 
 NOTHING = "Nothing to say."
 

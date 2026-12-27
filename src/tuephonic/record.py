@@ -10,10 +10,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from telephone.blame import judge
-from telephone.check import check
-from telephone.facts import PACK, briefing
-from telephone.types import SOURCE, Fact, Result, Status, Step, Trace
+from tuephonic.blame import judge
+from tuephonic.check import check
+from tuephonic.facts import PACK, briefing
+from tuephonic.types import SOURCE, Fact, Result, Status, Step, Trace
 
 
 class Recorder:

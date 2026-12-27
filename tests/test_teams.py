@@ -1,8 +1,8 @@
 import pytest
 
-from telephone import PACK, SOURCE, Status, briefing, judge
-from telephone.models import ModelError, Script
-from telephone.teams import DEMO_FACTS, TEAMS, Member, Team, demo_trace, run_team
+from tuephonic import PACK, SOURCE, Status, briefing, judge
+from tuephonic.models import ModelError, Script
+from tuephonic.teams import DEMO_FACTS, TEAMS, Member, Team, demo_trace, run_team
 
 
 @pytest.mark.parametrize("team", TEAMS.values(), ids=TEAMS)
