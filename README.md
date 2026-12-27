@@ -2,6 +2,8 @@
 
 **Find out which AI agent in a team loses or waters down a fact.**
 
+Part of [TUE, the Trusted Understanding Engine](https://github.com/Tue-Keen/tue).
+
 Remember the children's game telephone? You whisper something to the next person, and by the end of the row it is something
 else. Teams of AI agents do the same:
 
