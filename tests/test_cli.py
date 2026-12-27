@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from telephone import PACK, Step, Trace, briefing, cli
-from telephone.models import Script
-from telephone.record import Recorder
-from telephone.teams import DEMO_FACTS, demo_trace
+from tuephonic import PACK, Step, Trace, briefing, cli
+from tuephonic.models import Script
+from tuephonic.record import Recorder
+from tuephonic.teams import DEMO_FACTS, demo_trace
 
 
 @pytest.fixture(autouse=True)
@@ -20,7 +20,7 @@ def shown(monkeypatch):
         shown.append((results, facts, format))
         return "the report 📞"
 
-    monkeypatch.setitem(sys.modules, "telephone.report", SimpleNamespace(render=render))
+    monkeypatch.setitem(sys.modules, "tuephonic.report", SimpleNamespace(render=render))
     return shown
 
 

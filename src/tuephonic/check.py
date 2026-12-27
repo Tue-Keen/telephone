@@ -13,8 +13,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from telephone.facts import PACK
-from telephone.types import Fact, Finding, Status
+from tuephonic.facts import PACK
+from tuephonic.types import Fact, Finding, Status
 
 # One form for many wordings -----------------------------------------------------------------------------------
 

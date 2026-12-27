@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "telephone-test"
+name = "tuephonic"
 version = "0.1.0"
 description = "Find out which AI agent in a team loses or waters down a fact"
 readme = "README.md"
@@ -19,13 +19,13 @@ langgraph = ["langgraph>=1.3"]
 dev = ["pytest>=8", "ruff>=0.14"]
 
 [project.scripts]
-telephone = "telephone.cli:main"
+tuephonic = "tuephonic.cli:main"
 
 [project.urls]
-Repository = "https://github.com/Tue-Keen/telephone"
+Repository = "https://github.com/Tue-Keen/tuephonic"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/telephone"]
+packages = ["src/tuephonic"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

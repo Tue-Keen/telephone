@@ -7,7 +7,7 @@ from collections.abc import Collection, Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
-from telephone.types import SOURCE, Fact, Step, Trace
+from tuephonic.types import SOURCE, Fact, Step, Trace
 
 HUMAN = {"user", "human", "user_proxy"}
 NOT_AN_AGENT = {"system", "developer", "tool", "function"}

@@ -15,7 +15,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 
-from telephone.scores import (
+from tuephonic.scores import (
     Score,
     Scores,
     Tally,
@@ -28,7 +28,7 @@ from telephone.scores import (
     score,
     was_carried,
 )
-from telephone.types import Fact, Finding, Result, Status
+from tuephonic.types import Fact, Finding, Result, Status
 
 SYMBOLS = {Status.KEPT: "✅", Status.WEAKENED: "⚠️", Status.CHANGED: "❌", Status.MISSING: "⬜"}
 MEANINGS = {

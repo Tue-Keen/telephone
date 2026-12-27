@@ -6,9 +6,9 @@ from html.parser import HTMLParser
 import pytest
 from test_scores import BAD, FACTS, GOOD, WEAK, chain, run
 
-from telephone import Fact, Part, Step, Trace, judge
-from telephone.report import _percent, render
-from telephone.scores import Tally
+from tuephonic import Fact, Part, Step, Trace, judge
+from tuephonic.report import _percent, render
+from tuephonic.scores import Tally
 
 FORMATS = ("text", "markdown", "html", "json")
 NASTY = (

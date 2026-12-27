@@ -1,8 +1,8 @@
-# Telephone 📞
+# tuephonic 📞
 
 **Find out which AI agent in a team loses or waters down a fact.**
 
-Remember the children's game? You whisper something to the next person, and by the end of the row it is something
+Remember the children's game telephone? You whisper something to the next person, and by the end of the row it is something
 else. Teams of AI agents do the same:
 
 > **The source says:** Discounts are at most 15%, and only on orders over $500.
@@ -13,7 +13,7 @@ else. Teams of AI agents do the same:
 > | Summarizer | up to 15% off | ⚠️ weakened: the $500 limit is gone |
 > | Writer | 15% off every order! | ❌ changed |
 
-The last text reads well, and nothing in it shows that something is missing. Telephone plants 20 facts with numbers,
+The last text reads well, and nothing in it shows that something is missing. tuephonic plants 20 facts with numbers,
 limits, conditions, exceptions, doubts and "not"s in the text that your team starts from, and shows which agent lost
 which one, with the words it wrote.
 
@@ -26,27 +26,27 @@ which one, with the words it wrote.
 ## Try it
 
 ```bash
-pip install git+https://github.com/Tue-Keen/telephone
-telephone demo
+pip install git+https://github.com/Tue-Keen/tuephonic
+tuephonic demo
 ```
 
 The demo is scripted and needs no model. To test a real one, for example in LM Studio:
 
 ```bash
-telephone run --url http://localhost:1234/v1 --model google/gemma-4-e4b --runs 3 --temperature 0.7 --out runs
-telephone run --url http://localhost:1234/v1 --model google/gemma-4-e4b --format html > report.html
+tuephonic run --url http://localhost:1234/v1 --model google/gemma-4-e4b --runs 3 --temperature 0.7 --out runs
+tuephonic run --url http://localhost:1234/v1 --model google/gemma-4-e4b --format html > report.html
 ```
 
 Ollama listens on `http://localhost:11434/v1`. For a hosted model, put the key in the environment variable
-`TELEPHONE_API_KEY`; it is never saved or shown. `telephone facts` lists the facts, and
-`telephone compare runs/*.json` puts saved runs side by side.
+`TUEPHONIC_API_KEY`; it is never saved or shown. `tuephonic facts` lists the facts, and
+`tuephonic compare runs/*.json` puts saved runs side by side.
 
 ## Test your own team
 
 Wrap your agents and give the first one `recorder.source`:
 
 ```python
-from telephone import Recorder, render
+from tuephonic import Recorder, render
 
 recorder = Recorder()
 notes = recorder.wrap("Researcher", research)(recorder.source)
@@ -54,11 +54,11 @@ draft = recorder.wrap("Writer", write)(notes)
 print(render([recorder.result()], recorder.facts, "text"))
 ```
 
-**LangGraph** (`pip install "telephone-test[langgraph] @ git+https://github.com/Tue-Keen/telephone"`):
+**LangGraph** (`pip install "tuephonic[langgraph] @ git+https://github.com/Tue-Keen/tuephonic"`):
 
 ```python
-from telephone import PACK, judge
-from telephone.adapters import trace_langgraph
+from tuephonic import PACK, judge
+from tuephonic.adapters import trace_langgraph
 
 trace = trace_langgraph(graph, lambda source: {"text": source}, PACK)
 result = judge(trace, PACK)
@@ -95,7 +95,7 @@ The built-in row of four agents in LM Studio on a home PC, temperature 0.7, thre
 final texts read well and give no hint of it.
 
 These are two models, one text and three runs each, so the size of the gap may be chance. The runs are in
-[`results`](results), and `telephone compare results/*.json` shows them again.
+[`results`](results), and `tuephonic compare results/*.json` shows them again.
 
 ![Report of the first Gemma run: 9 of 20 facts arrived whole, and the Summarizer lost 11](docs/report.png)
 
@@ -114,7 +114,7 @@ limits:
   Qwen, the first time the checker saw them. All 9 were wrong accusations. They are fixed, and those texts are tests.
 - **It is mild on purpose.** When a wording is unclear it says "kept", so it misses some losses.
 - **English only**, and the 20 facts are about one invented shop. You can write your own with `Fact` and `Part`.
-- **Losing a fact is not always wrong.** A summary has to leave something out. Telephone shows what went, and you
+- **Losing a fact is not always wrong.** A summary has to leave something out. tuephonic shows what went, and you
   decide whether it mattered. Dropping "only over $500" while keeping "15% off" is rarely fine.
 
 ## Related work

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from telephone.check import check
-from telephone.types import SOURCE, Fact, Finding, Loss, Result, Status, Trace
+from tuephonic.check import check
+from tuephonic.types import SOURCE, Fact, Finding, Loss, Result, Status, Trace
 
 
 def judge(trace: Trace, facts: Iterable[Fact]) -> Result:

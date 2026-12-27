@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from telephone import PACK, Fact, Part, Status, check
-from telephone.check import normal, sentences
+from tuephonic import PACK, Fact, Part, Status, check
+from tuephonic.check import normal, sentences
 
 FACTS = {fact.id: fact for fact in PACK}
 PHRASES = json.loads((Path(__file__).parent / "phrases.json").read_text(encoding="utf-8"))

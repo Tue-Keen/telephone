@@ -4,9 +4,9 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from telephone import judge
-from telephone.adapters import trace_langgraph
-from telephone.facts import DISCOUNT
+from tuephonic import judge
+from tuephonic.adapters import trace_langgraph
+from tuephonic.facts import DISCOUNT
 
 
 class State(TypedDict, total=False):

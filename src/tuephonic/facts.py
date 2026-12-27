@@ -6,7 +6,7 @@ The patterns are matched against text that `check.normal` has put into one form:
 
 from __future__ import annotations
 
-from telephone.types import Fact, Part
+from tuephonic.types import Fact, Part
 
 # Building blocks for the patterns -----------------------------------------------------------------------------
 

@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from telephone.types import SOURCE, Fact, Result, Status, Trace
+from tuephonic.types import SOURCE, Fact, Result, Status, Trace
 
 
 @dataclass(frozen=True)

@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from telephone import judge
-from telephone.adapters import trace_messages
-from telephone.facts import DISCOUNT
+from tuephonic import judge
+from tuephonic.adapters import trace_messages
+from tuephonic.facts import DISCOUNT
 
 if __name__ == "__main__":
     trace = trace_messages(Path(__file__).with_name("messages.jsonl"), [DISCOUNT], skip=["reviewer"])
